@@ -47,6 +47,7 @@
               class="avatar-img"
               src="{{avatarUrl}}"
               mode="aspectFill"
+              binderror="onAvatarError"
             ></image>
             <text wx:elif="{{isLoggedIn}}" class="avatar-icon">🏠</text>
             <text wx:else class="avatar-icon avatar-icon-login">👤</text>

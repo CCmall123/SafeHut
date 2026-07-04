@@ -53,6 +53,11 @@ Page({
         const isLocalTmp = avatarUrl.startsWith('http://tmp/') || avatarUrl.startsWith('wxfile://');
         if (isLocalTmp) avatarUrl = '';
 
+        // 过滤过期的云存储临时 URL（?sign=...&t=... 签名过期后会 403）
+        // 一律视为脏数据，让用户重新选头像；数据库里的临时 URL 也会被清理
+        const isExpiredTempUrl = /^https:\/\/.*\.tcb\.qcloud\.la\//.test(avatarUrl);
+        if (isExpiredTempUrl) avatarUrl = '';
+
         // 处理 cloud:// 格式
         if (avatarUrl.startsWith('cloud://')) {
           try {
@@ -73,7 +78,7 @@ Page({
         const nickname = user.nickname || '';
         // 用 isActivated 判断是否登录（老用户即使无昵称/头像也算已激活）
         const isLoggedIn = !!(user.isActivated);
-        const hadLocalTmp = isLocalTmp; // 记录是否刚清理过无效头像
+        const hadLocalTmp = isLocalTmp || isExpiredTempUrl; // 记录是否刚清理过无效头像
         this.setData({
           nickname,
           avatarUrl,
@@ -144,6 +149,24 @@ Page({
     const { avatarUrl } = e.detail;
     if (avatarUrl) {
       this.setData({ editAvatarUrl: avatarUrl });
+    }
+  },
+
+  // 头像图片加载失败（403 / 404 / 网络错误）→ 视为过期临时 URL，清空 + 通知后端清理
+  onAvatarError() {
+    console.warn('[头像] 加载失败，视为过期 URL，清空');
+    this.setData({ avatarUrl: '' });
+    const app = getApp();
+    if (app && app.globalData && app.globalData.userInfo) {
+      app.globalData.userInfo.avatarUrl = '';
+    }
+    // 异步清理数据库（不阻塞 UI）
+    if (!this._clearedInvalidAvatar) {
+      this._clearedInvalidAvatar = true;
+      wx.cloud.callFunction({
+        name: 'userFunctions',
+        data: { type: 'clearInvalidAvatar' },
+      }).catch(() => {});
     }
   },
 

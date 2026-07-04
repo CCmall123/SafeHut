@@ -3,20 +3,23 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
 
 /**
- * 校验头像 URL 是否有效：只接受微信 HTTPS 头像链接
- * 拒绝 http://tmp/（本地临时路径）、wxfile://、cloud://（未转链的云存储路径）
+ * 校验头像 URL 是否可信：只接受微信 HTTPS 头像链接和 cloud:// 协议
+ * 拒绝：本地临时路径、wxfile://、tcb.qcloud.la 临时 URL（会过期）
+ *
+ * 历史背景：早期版本错误地把 getTempFileURL() 的临时 HTTPS 结果存进了数据库，
+ * 这种 URL 带 ?sign=...&t=... 签名，5~30 天后过期导致前端 403。
+ * 现在统一拒绝临时 URL 形式，触发清理逻辑让用户重选。
  */
 function sanitizeAvatarUrl(url) {
   if (typeof url !== 'string' || !url.trim()) return '';
   const trimmed = url.trim();
-  // 允许：微信官方头像、第三方微信头像、腾讯云存储
-  const validHosts = ['thirdwx.qlogo.cn', 'mmbiz.qpic.cn', 'wx.qlogo.cn'];
-  const validSuffixes = ['.tcb.qcloud.la']; // 腾讯云存储
+  if (trimmed.startsWith('cloud://')) return trimmed; // 永久协议 URL，最佳
+  const validWxHosts = ['thirdwx.qlogo.cn', 'mmbiz.qpic.cn', 'wx.qlogo.cn'];
   try {
     const u = new URL(trimmed);
     if (u.protocol !== 'https:') return '';
-    if (validHosts.includes(u.host)) return trimmed;
-    if (validSuffixes.some(s => u.host.endsWith(s))) return trimmed;
+    if (validWxHosts.includes(u.host)) return trimmed;
+    // 临时 tcb.qcloud.la URL 一律视为不可信（会过期）
     return '';
   } catch {
     return '';
@@ -54,6 +57,20 @@ async function resolveCloudUrl(url) {
  *   - 其他无效值 → ''
  * 数据库必须存 cloud:// 或微信官方域，临时 HTTPS 链接会过期失效。
  */
+/**
+ * 规范化头像 URL 用于存储到数据库。
+ *
+ * 接受的格式（按优先级）：
+ * 1. cloud:// 协议 URL（最理想，永久）— 直接保留
+ * 2. 微信官方域名的 HTTPS URL（thirdwx.qlogo.cn / mmbiz.qpic.cn / wx.qlogo.cn）— 保留
+ *
+ * 拒绝写入：
+ * - 本地临时路径（http://tmp/、wxfile://）
+ * - 临时 tcb.qcloud.la URL（会过期，必须反查为 cloud://，但 SDK 不支持此反查）
+ * - 其他非白名单
+ *
+ * 返回 '' 表示「不入库」，调用方应保留原值或抛错。
+ */
 async function normalizeAvatarForStore(url) {
   if (typeof url !== 'string' || !url.trim()) return '';
   const trimmed = url.trim();
@@ -63,18 +80,6 @@ async function normalizeAvatarForStore(url) {
     const u = new URL(trimmed);
     if (u.protocol !== 'https:') return '';
     if (validWxHosts.includes(u.host)) return trimmed;
-    // 临时 HTTPS（tcb.qcloud.la）→ 反查回 cloud:// 永久 URL
-    if (u.host.endsWith('.tcb.qcloud.la')) {
-      try {
-        // 反查：传入临时 URL 无法直接拿 fileID，需用 cloud.getTempFileURL 反推
-        // 但 getTempFileURL 接收的是 fileID，不是 URL。解决方案：上传时直接保存 fileID。
-        // 此处保守做法：保留原样，让前端下次再传（用户改头像时）
-        console.warn('[normalizeAvatarForStore] 临时 HTTPS 链接无法反查 cloud://，请前端下次选头像时直传 fileID');
-        return trimmed;
-      } catch (e) {
-        return '';
-      }
-    }
     return '';
   } catch {
     return '';
@@ -416,3 +421,10 @@ exports.main = async (event, context) => {
       return { success: false, errMsg: '未知操作' };
   }
 };
+
+Object.defineProperty(exports, '__test__', {
+  value: { sanitizeAvatarUrl, normalizeAvatarForStore },
+  enumerable: false,
+  writable: false,
+  configurable: false,
+});
