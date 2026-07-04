@@ -1337,7 +1337,8 @@ async function handleGenerateRecipeDraft(event, wxContext) {
   return { success: true, data: draft };
 }
 
-async function handleCommitRecipeDraft(event, wxContext) {
+async function handleCommitRecipeDraft(event, wxContext, injectedDb) {
+  const _db = injectedDb || db;
   if (!wxContext.OPENID) {
     return { success: false, errMsg: '未登录' };
   }
@@ -1372,10 +1373,10 @@ async function handleCommitRecipeDraft(event, wxContext) {
   const todayStart = new Date();
   todayStart.setHours(0, 0, 0, 0);
   try {
-    const countRes = await db.collection('recipes').where({
+    const countRes = await _db.collection('recipes').where({
       _openid: openid,
       source: 'user_created',
-      createdAt: db.command.gte(todayStart),
+      createdAt: _db.command.gte(todayStart),
     }).count();
     if (countRes && typeof countRes.total === 'number' && countRes.total >= USER_RECIPE_DAILY_LIMIT) {
       return { success: false, errMsg: '今日自建菜谱已达上限（' + USER_RECIPE_DAILY_LIMIT + ' 道），明天再来' };
@@ -1407,7 +1408,7 @@ async function handleCommitRecipeDraft(event, wxContext) {
   };
 
   try {
-    const addRes = await db.collection('recipes').add({ data: doc });
+    const addRes = await _db.collection('recipes').add({ data: doc });
     return { success: true, data: { recipeId: addRes._id } };
   } catch (e) {
     console.warn('[commitRecipeDraft] add failed:', e.message);
@@ -1436,3 +1437,20 @@ function hashName(name) {
   }
   return h.toString(36).toUpperCase().slice(0, 8);
 }
+
+// ============ 测试导出 ============
+// 必须放在所有 const / function 定义之后（避免 TDZ）
+// 仅供 tests/ 下的单测使用；部署到云端时这些字段会被忽略（云函数只看 exports.main）
+Object.defineProperty(exports, '__test__', {
+  value: {
+    handleGenerateRecipeDraft,
+    handleCommitRecipeDraft,
+    toNum,
+    clampNum,
+    hashName,
+    USER_RECIPE_DAILY_LIMIT,
+  },
+  enumerable: false,
+  writable: false,
+  configurable: false,
+});

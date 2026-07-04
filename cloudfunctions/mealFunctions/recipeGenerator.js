@@ -304,7 +304,23 @@ function httpsPost(urlString, headers, body, timeoutMs) {
       req.destroy(new Error('Request timeout'));
     });
     req.on('error', reject);
+    req.write(payload);
+    req.end();
   });
 }
 
-module.exports = { generateRecipeDraft };
+module.exports = {
+  generateRecipeDraft,
+  // 测试导出：纯函数
+  __test__: {
+    buildPrompt,
+    parseAndValidate,
+    sanitizeName,
+    clampInt,
+    pickEnum,
+    normalizeIngredients,
+    normalizeSteps,
+    normalizeTools,
+    normalizeHealthTags,
+  },
+};
