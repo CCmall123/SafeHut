@@ -1,0 +1,244 @@
+<view class="page">
+  <view class="navbar">
+    <view class="nav-content">
+      <view class="back-btn" bindtap="onBack">
+        <text class="back-arrow">‹</text>
+      </view>
+      <view class="nav-title">自己造菜</view>
+      <view class="nav-spacer"></view>
+    </view>
+  </view>
+
+  <!-- ===== 输入态 ===== -->
+  <scroll-view class="content" scroll-y wx:if="{{phase === 'input' || phase === 'generating'}}">
+    <view class="hint-card">
+      <text class="hint-icon">🧪</text>
+      <view class="hint-text">
+        <view class="hint-title">告诉 AI 你手头有啥</view>
+        <view class="hint-sub">填食材、口味、份数，AI 会按现有菜谱样式出一道完整的菜</view>
+      </view>
+    </view>
+
+    <view class="err-tip" wx:if="{{errorMsg}}">{{errorMsg}}</view>
+
+    <!-- 食材输入 -->
+    <view class="section">
+      <view class="section-title">
+        <text class="section-icon">🥬</text>
+        你想用的食材 <text class="section-required">*</text>
+      </view>
+      <view class="ing-input-row">
+        <input
+          class="ing-input"
+          placeholder="例如：番茄 2 个"
+          value="{{ingredientInput}}"
+          bindinput="onIngredientInput"
+          bindconfirm="onIngredientConfirm"
+          confirm-type="done"
+          disabled="{{phase === 'generating'}}"
+        />
+        <view class="ing-add-btn" bindtap="onIngredientConfirm" hover-class="btn-hover">＋ 添加</view>
+      </view>
+      <view class="ing-chips" wx:if="{{ingredients.length > 0}}">
+        <view class="ing-chip" wx:for="{{ingredients}}" wx:key="*this">
+          <text class="ing-chip-text">{{item.name}}<text wx:if="{{item.amount > 0}}"> {{item.amount}}{{item.unit}}</text></text>
+          <text class="ing-chip-x" catchtap="onRemoveIngredient" data-index="{{index}}">×</text>
+        </view>
+      </view>
+      <view class="empty-tip" wx:if="{{ingredients.length === 0}}">还没加食材哦</view>
+    </view>
+
+    <!-- 份数 / 餐次 -->
+    <view class="section">
+      <view class="section-title">
+        <text class="section-icon">🍽️</text>
+        份数与餐次
+      </view>
+      <view class="field-row">
+        <text class="field-label">人份</text>
+        <input class="field-num" type="number" value="{{servings}}" bindinput="onServingsChange" disabled="{{phase === 'generating'}}" />
+      </view>
+      <view class="chip-row">
+        <view
+          class="chip {{mealType === item.value ? 'chip-active' : ''}}"
+          wx:for="{{mealOptions}}"
+          wx:key="value"
+          data-value="{{item.value}}"
+          bindtap="onPickMealType"
+          hover-class="btn-hover"
+        >{{item.label}}</view>
+      </view>
+    </view>
+
+    <!-- 口味 -->
+    <view class="section">
+      <view class="section-title">
+        <text class="section-icon">🌶️</text>
+        口味偏好（可多选）
+      </view>
+      <view class="chip-row">
+        <view
+          class="chip {{selectedTastes.indexOf(item.value) >= 0 ? 'chip-active' : ''}}"
+          wx:for="{{tasteOptions}}"
+          wx:key="value"
+          data-value="{{item.value}}"
+          bindtap="onToggleTaste"
+          hover-class="btn-hover"
+        >{{item.label}}</view>
+      </view>
+    </view>
+
+    <!-- 健康目标 -->
+    <view class="section">
+      <view class="section-title">
+        <text class="section-icon">🥗</text>
+        健康目标
+      </view>
+      <view class="chip-row">
+        <view
+          class="chip {{healthGoal === item.value ? 'chip-active' : ''}}"
+          wx:for="{{healthGoals}}"
+          wx:key="value"
+          data-value="{{item.value}}"
+          bindtap="onPickHealthGoal"
+          hover-class="btn-hover"
+        >{{item.label}}</view>
+      </view>
+    </view>
+
+    <!-- 忌口 -->
+    <view class="section">
+      <view class="section-title">
+        <text class="section-icon">🚫</text>
+        忌口（可选）
+      </view>
+      <view class="ing-input-row">
+        <input
+          class="ing-input"
+          placeholder="如：花生、海鲜"
+          value="{{allergyInput}}"
+          bindinput="onAllergyInput"
+          bindconfirm="onAddAllergy"
+          confirm-type="done"
+          disabled="{{phase === 'generating'}}"
+        />
+        <view class="ing-add-btn" bindtap="onAddAllergy" hover-class="btn-hover">＋ 添加</view>
+      </view>
+      <view class="ing-chips" wx:if="{{allergies.length > 0}}">
+        <view class="ing-chip ing-chip-allergy" wx:for="{{allergies}}" wx:key="*this">
+          <text class="ing-chip-text">{{item}}</text>
+          <text class="ing-chip-x" catchtap="onRemoveAllergy" data-index="{{index}}">×</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="bottom-spacer"></view>
+  </scroll-view>
+
+  <!-- 生成态悬浮遮罩 -->
+  <view class="generating-mask" wx:if="{{phase === 'generating'}}">
+    <view class="generating-card">
+      <view class="generating-spinner"></view>
+      <view class="generating-text">AI 正在为这道菜配比食材与步骤…</view>
+    </view>
+  </view>
+
+  <!-- ===== 预览态 ===== -->
+  <scroll-view class="content" scroll-y wx:if="{{phase === 'preview' || phase === 'saving'}}">
+    <!-- 编辑行：菜名 / 份数 / 餐次 -->
+    <view class="preview-edit-card">
+      <view class="pe-row">
+        <text class="pe-label">菜名</text>
+        <input class="pe-input" value="{{draftName}}" bindinput="onDraftNameInput" disabled="{{phase === 'saving'}}" />
+      </view>
+      <view class="pe-row">
+        <text class="pe-label">人份</text>
+        <input class="pe-input" type="number" value="{{draftServings}}" bindinput="onDraftServingsChange" disabled="{{phase === 'saving'}}" />
+      </view>
+      <view class="pe-row">
+        <text class="pe-label">餐次</text>
+        <view class="chip-row chip-row-inline">
+          <view
+            class="chip-mini {{draftMealType === item.value ? 'chip-active' : ''}}"
+            wx:for="{{mealOptions}}"
+            wx:key="value"
+            data-value="{{item.value}}"
+            bindtap="onDraftMealChange"
+            hover-class="btn-hover"
+          >{{item.label}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 头部信息 -->
+    <view class="preview-hero">
+      <view class="preview-hero-name">{{draft.name}}</view>
+      <view class="preview-hero-sub">{{draftMealText}}</view>
+      <view class="preview-hero-row">
+        <view class="meta-pill"><text class="meta-num">{{draftTotalMinutes}}</text><text class="meta-lbl">分钟</text></view>
+        <view class="meta-pill"><text class="meta-num">{{draftServings}}</text><text class="meta-lbl">人份</text></view>
+        <view class="meta-pill"><text class="meta-num">洗{{draftWashCostText}}</text><text class="meta-lbl">碗量</text></view>
+        <view class="meta-pill"><text class="meta-num">热量{{draftCalorieText}}</text><text class="meta-lbl">kcal</text></view>
+      </view>
+    </view>
+
+    <!-- 健康标签 -->
+    <view class="tags-row" wx:if="{{draft.healthTags.length > 0}}">
+      <view class="health-tag" wx:for="{{draft.healthTags}}" wx:key="*this">{{draftHealthTagMap[item] || item}}</view>
+    </view>
+
+    <!-- 食材 -->
+    <view class="section" wx:if="{{mainIngredients.length > 0}}">
+      <view class="section-title"><text class="section-icon">🛒</text>食材清单</view>
+      <view class="ing-grid">
+        <view class="ing-card" wx:for="{{mainIngredients}}" wx:key="name">
+          <view class="ing-card-name">{{item.name}}</view>
+          <view class="ing-card-amount" wx:if="{{item.amount > 0}}">{{item.amount}}{{item.unit}}</view>
+        </view>
+      </view>
+      <view class="condiment-hint" wx:if="{{condiments.length > 0}}">+ {{condiments.length}} 种调料（见下方）</view>
+    </view>
+
+    <view class="section" wx:if="{{condiments.length > 0}}">
+      <view class="section-title"><text class="section-icon">🧂</text>家中常备</view>
+      <view class="condiment-list">
+        <view class="condiment-chip" wx:for="{{condiments}}" wx:key="name">
+          <text class="condiment-name">{{item.name}}</text>
+          <text class="condiment-amount" wx:if="{{item.amount > 0}}">{{item.amount}}{{item.unit}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 步骤 -->
+    <view class="section">
+      <view class="section-title">烹饪步骤</view>
+      <view class="step-list">
+        <view class="step-item" wx:for="{{draft.steps}}" wx:key="order">
+          <view class="step-num">{{item.order}}</view>
+          <view class="step-text">{{item.text}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="section" wx:if="{{draft.tip}}">
+      <view class="section-title"><text class="section-icon">💡</text>小贴士</view>
+      <view class="tip-text">{{draft.tip}}</view>
+    </view>
+
+    <view class="bottom-spacer-lg"></view>
+  </scroll-view>
+
+  <!-- ===== 底部固定按钮 ===== -->
+  <view class="bottom-bar" wx:if="{{phase === 'input'}}">
+    <view class="bottom-btn primary" bindtap="onGenerate" hover-class="btn-hover">让 AI 想一道菜</view>
+  </view>
+
+  <view class="bottom-bar" wx:if="{{phase === 'preview'}}">
+    <view class="bottom-btn secondary" bindtap="onReGenerate" hover-class="btn-hover">重新生成</view>
+    <view class="bottom-btn primary" bindtap="onCommit" hover-class="btn-hover">保存到我的菜谱</view>
+  </view>
+
+  <view class="bottom-bar" wx:if="{{phase === 'saving'}}">
+    <view class="bottom-btn primary disabled">保存中…</view>
+  </view>
+</view>

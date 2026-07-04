@@ -1,0 +1,38 @@
+<view class="container">
+  <view class="header">
+    <text class="title">批量上传菜品图片</text>
+    <text class="subtitle">共 {{ total }} 道菜 | 已处理 {{ doneCount }} 道 | 失败 {{ failCount }} 道</text>
+  </view>
+
+  <view class="status-box">
+    <text class="status-text">{{ status }}</text>
+  </view>
+
+  <view class="progress-bar-wrap">
+    <view class="progress-bar" style="width: {{ progress }}%"></view>
+  </view>
+
+  <view class="btn-area">
+    <button class="btn-primary" bindtap="chooseImage" disabled="{{ running }}">选择菜品图片</button>
+  </view>
+
+  <view class="btn-area">
+    <button class="btn-secondary" bindtap="startAutoUpload" disabled="{{ running || recipes.length === 0 }}">自动上传全部</button>
+  </view>
+
+  <view class="btn-area" wx:if="{{ running }}">
+    <button class="btn-warning" bindtap="stopUpload">停止</button>
+  </view>
+
+  <view class="btn-area" wx:if="{{ doneCount > 0 }}">
+    <button class="btn-info" bindtap="showLog">查看处理日志</button>
+  </view>
+
+  <view class="tips">
+    <text class="tip-title">使用说明：</text>
+    <text class="tip-item">1. 图片文件名必须与菜名完全一致（如：番茄炒蛋.jpg）</text>
+    <text class="tip-item">2. 图片放在 D:\\SafeHut\\food\\ 目录下</text>
+    <text class="tip-item">3. 支持 JPG/PNG 格式</text>
+    <text class="tip-item">4. 批量模式会一次性弹出文件选择器，按文件名自动匹配</text>
+  </view>
+</view>

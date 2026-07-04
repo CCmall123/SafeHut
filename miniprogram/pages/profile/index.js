@@ -1,0 +1,353 @@
+const app = getApp();
+
+Page({
+  data: {
+    nickname: '',
+    avatarUrl: '',
+    isLoggedIn: false,
+    isGuest: false,
+    stats: {
+      favorites: 0,
+      cooked: 0,
+      streak: 0,
+    },
+    showEditSheet: false,
+    editNickname: '',
+    editAvatarUrl: '',
+  },
+
+  onLoad() {
+    this.refreshGuestFlag();
+    this.loadUserInfo();
+    this.loadStats();
+  },
+
+  onShow() {
+    this.refreshGuestFlag();
+    this.loadUserInfo();
+    this.loadStats();
+  },
+
+  refreshGuestFlag() {
+    const isGuest = !!(
+      app.globalData.isGuest ||
+      wx.getStorageSync('safehut_is_guest')
+    );
+    this.setData({ isGuest });
+  },
+
+  async loadUserInfo() {
+    if (this.data.isGuest) {
+      this.setData({ nickname: '', avatarUrl: '', isLoggedIn: false });
+      return;
+    }
+    try {
+      const res = await wx.cloud.callFunction({
+        name: 'userFunctions',
+        data: { type: 'getOrCreateUser' },
+      });
+      if (res.result && res.result.success && res.result.data) {
+        const user = res.result.data;
+        let avatarUrl = user.avatarUrl || '';
+        // 过滤本地临时文件路径（无效值，直接清空）
+        const isLocalTmp = avatarUrl.startsWith('http://tmp/') || avatarUrl.startsWith('wxfile://');
+        if (isLocalTmp) avatarUrl = '';
+
+        // 处理 cloud:// 格式
+        if (avatarUrl.startsWith('cloud://')) {
+          try {
+            const urlRes = await wx.cloud.getTempFileURL({ fileList: [avatarUrl] });
+            if (urlRes.fileList && urlRes.fileList[0] && urlRes.fileList[0].tempFileURL) {
+              avatarUrl = urlRes.fileList[0].tempFileURL;
+            } else {
+              // 转换失败（云存储文件可能已被删除或无权限），清空头像
+              // 不要弹出编辑框干扰用户，用户可在个人中心主动编辑
+              avatarUrl = '';
+            }
+          } catch (e) {
+            console.error('获取头像临时链接失败', e);
+            avatarUrl = '';
+          }
+        }
+
+        const nickname = user.nickname || '';
+        // 用 isActivated 判断是否登录（老用户即使无昵称/头像也算已激活）
+        const isLoggedIn = !!(user.isActivated);
+        const hadLocalTmp = isLocalTmp; // 记录是否刚清理过无效头像
+        this.setData({
+          nickname,
+          avatarUrl,
+          isLoggedIn,
+          isGuest: !isLoggedIn,
+        });
+        // 存入全局，cloud:// 已被转成可渲染的临时 URL
+        app.globalData.userInfo = { ...user, avatarUrl };
+
+        // 如果检测到本地临时路径已清空，异步通知后端清理数据库中的脏数据
+        if (hadLocalTmp) {
+          wx.cloud.callFunction({
+            name: 'userFunctions',
+            data: { type: 'clearInvalidAvatar' },
+          }).catch(() => {});
+        }
+
+        // 没有有效头像时，自动弹出编辑框让用户选微信头像
+        if (isLoggedIn && !avatarUrl) {
+          setTimeout(() => {
+            this.setData({ showEditSheet: true });
+          }, 300);
+        }
+      } else {
+        this.setData({ isLoggedIn: false });
+      }
+    } catch (e) {
+      console.error('[我的] 加载用户信息失败', e);
+      this.setData({ isLoggedIn: false });
+    }
+  },
+
+  async loadStats() {
+    if (this.data.isGuest) {
+      this.setData({
+        stats: { favorites: 0, cooked: 0, streak: 0 },
+      });
+      return;
+    }
+    try {
+      const res = await wx.cloud.callFunction({
+        name: 'userFunctions',
+        data: { type: 'getStats' },
+      });
+      if (res.result && res.result.success) {
+        this.setData({ stats: res.result.data });
+      }
+    } catch (e) {
+      console.error('[我的] 加载统计失败', e);
+    }
+  },
+
+  // 点击头像/昵称区域：未登录→打开登录弹窗，已登录→打开编辑弹窗
+  openEditSheet() {
+    this.setData({
+      showEditSheet: true,
+      editNickname: this.data.nickname,
+      editAvatarUrl: this.data.avatarUrl,
+    });
+  },
+
+  onNicknameInput(e) {
+    this.setData({ editNickname: e.detail.value });
+  },
+
+  // 选择微信头像（通过 button open-type="chooseAvatar"）
+  onChooseAvatar(e) {
+    const { avatarUrl } = e.detail;
+    if (avatarUrl) {
+      this.setData({ editAvatarUrl: avatarUrl });
+    }
+  },
+
+  // 取消编辑
+  cancelEdit() {
+    this.setData({ showEditSheet: false });
+  },
+
+  // 保存头像昵称
+  async saveUserInfo() {
+    const { editNickname, editAvatarUrl } = this.data;
+    // 至少要填一个
+    if (!editNickname.trim() && !editAvatarUrl) {
+      wx.showToast({ title: '请选择头像或输入昵称', icon: 'none' });
+      return;
+    }
+
+    wx.showLoading({ title: '保存中...', mask: true });
+
+    // 如果是本地临时文件（wxfile:// / http://tmp），先上传云存储，保存永久 cloud://
+// 微信官方头像（https://thirdwx.qlogo.cn）直接可用
+// 绝不能存 https://tcb.qcloud.la 临时链接，会过期
+    let finalAvatarUrl = editAvatarUrl || '';
+    const isLocalTemp = editAvatarUrl && !editAvatarUrl.startsWith('https://') && !editAvatarUrl.startsWith('cloud://');
+    console.log('[头像] isLocalTemp:', isLocalTemp, '原始路径:', editAvatarUrl);
+    if (isLocalTemp) {
+      try {
+        const fs = wx.getFileSystemManager();
+        let filePathToUpload = editAvatarUrl;
+        if (editAvatarUrl.startsWith('http://tmp/')) {
+          const tmpPath = `${wx.env.USER_DATA_PATH}/avatar_upload_${Date.now()}.jpg`;
+          const content = fs.readFileSync(editAvatarUrl, 'base64');
+          fs.writeFileSync(tmpPath, content, 'base64');
+          filePathToUpload = tmpPath;
+        }
+        const uploadRes = await wx.cloud.uploadFile({
+          cloudPath: `avatars/${app.globalData.userInfo._id || Date.now()}.jpg`,
+          filePath: filePathToUpload,
+        });
+        console.log('[头像] 上传 cloudPath:', uploadRes.fileID);
+        // 关键：直接保存永久 cloud:// 协议 URL，不转临时 HTTPS（临时链接会过期）
+        finalAvatarUrl = (uploadRes.fileID && uploadRes.fileID.startsWith('cloud://')) ? uploadRes.fileID : '';
+        console.log('[头像] 上传分支 finalAvatarUrl:', finalAvatarUrl);
+      } catch (e) {
+        console.error('[我的] 上传头像失败', e);
+        finalAvatarUrl = '';
+      }
+    }
+    // cloud:// / https:// 微信头像直接保留（云函数会校验）
+
+    console.log('[头像] 最终传给云函数的 avatarUrl:', finalAvatarUrl);
+
+    try {
+      const res = await wx.cloud.callFunction({
+        name: 'userFunctions',
+        data: {
+          type: 'updateUserInfo',
+          nickname: editNickname.trim(),
+          avatarUrl: finalAvatarUrl,
+        },
+      });
+      wx.hideLoading();
+      if (res.result && res.result.success) {
+        this.setData({
+          nickname: editNickname.trim(),
+          avatarUrl: finalAvatarUrl,
+          isLoggedIn: true,
+          isGuest: false,
+          showEditSheet: false,
+        });
+        // 清除游客标记，同步全局状态
+        app.globalData.isGuest = false;
+        app.globalData.isActivated = true;
+        wx.setStorageSync('safehut_is_guest', false);
+        app.globalData.userInfo = res.result.data;
+        wx.showToast({ title: '登录成功', icon: 'success' });
+      } else {
+        wx.showToast({ title: res.result?.errMsg || '保存失败', icon: 'none' });
+      }
+    } catch (e) {
+      wx.hideLoading();
+      wx.showToast({ title: '保存失败', icon: 'none' });
+    }
+  },
+
+  // 一键登录：仅激活账户，不填昵称头像
+  async quickActivate() {
+    wx.showLoading({ title: '登录中...', mask: true });
+    try {
+      const res = await wx.cloud.callFunction({
+        name: 'userFunctions',
+        data: { type: 'activateAccount' },
+      });
+      wx.hideLoading();
+      if (res.result && res.result.success) {
+        let avatarUrl = res.result.data.avatarUrl || '';
+        // cloud:// 格式的头像需转临时 URL
+        if (avatarUrl.startsWith('cloud://')) {
+          try {
+            const urlRes = await wx.cloud.getTempFileURL({ fileList: [avatarUrl] });
+            if (urlRes.fileList && urlRes.fileList[0] && urlRes.fileList[0].tempFileURL) {
+              avatarUrl = urlRes.fileList[0].tempFileURL;
+            }
+          } catch (e) {
+            console.error('获取头像临时链接失败', e);
+          }
+        }
+        app.globalData.isGuest = false;
+        app.globalData.isActivated = true;
+        wx.setStorageSync('safehut_is_guest', false);
+        app.globalData.userInfo = { ...res.result.data, avatarUrl };
+        this.setData({
+          nickname: res.result.data.nickname || '',
+          avatarUrl,
+          isLoggedIn: !!(res.result.data.nickname || res.result.data.avatarUrl),
+          isGuest: false,
+        });
+        wx.showToast({ title: '登录成功', icon: 'success' });
+      } else {
+        wx.showToast({ title: res.result?.errMsg || '登录失败', icon: 'none' });
+      }
+    } catch (e) {
+      wx.hideLoading();
+      wx.showToast({ title: '登录失败', icon: 'none' });
+    }
+  },
+
+  noop() {},
+
+  goToFavorites() {
+    if (this.data.isGuest) {
+      this._showGuestGuard('登录后即可查看收藏的菜谱');
+      return;
+    }
+    wx.navigateTo({ url: '/pages/favorites/index' });
+  },
+
+  goToLogs() {
+    if (this.data.isGuest) {
+      this._showGuestGuard('登录后即可查看做饭记录');
+      return;
+    }
+    wx.navigateTo({ url: '/pages/logs/index' });
+  },
+
+  goToSettings() {
+    if (this.data.isGuest) {
+      this._showGuestGuard('登录后即可设置健康档案');
+      return;
+    }
+    wx.navigateTo({ url: '/pages/onboarding/index?mode=edit' });
+  },
+
+  goToAllergies() {
+    if (this.data.isGuest) {
+      this._showGuestGuard('登录后即可设置忌口与过敏');
+      return;
+    }
+    wx.navigateTo({ url: '/pages/allergies/index' });
+  },
+
+  _showGuestGuard(message) {
+    wx.showModal({
+      title: '请先登录',
+      content: message || '「先看看再说」仅供浏览，登录后即可使用全部功能',
+      confirmText: '去登录',
+      cancelText: '再看看',
+      success: (res) => {
+        if (res.confirm) {
+          wx.navigateTo({ url: '/pages/onboarding/index?mode=login' });
+        }
+      },
+    });
+  },
+
+  switchAccount() {
+    wx.showModal({
+      title: '切换账号',
+      content: '确定要切换账号吗？当前数据将被清空。',
+      success: async (res) => {
+        if (res.confirm) {
+          try {
+            await wx.cloud.callFunction({
+              name: 'userFunctions',
+              data: { type: 'clearUserData' },
+            });
+            wx.clearStorageSync();
+            app.globalData.userInfo = null;
+            app.globalData.isActivated = false;
+            app.globalData.isGuest = false;
+            wx.reLaunch({ url: '/pages/onboarding/index' });
+          } catch (e) {
+            wx.showToast({ title: '切换失败', icon: 'none' });
+          }
+        }
+      },
+    });
+  },
+
+  goToHome() {
+    wx.navigateTo({ url: '/pages/home/index' });
+  },
+
+  goToFridge() {
+    wx.navigateTo({ url: '/pages/fridge/index' });
+  },
+});

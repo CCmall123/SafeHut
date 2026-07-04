@@ -1,0 +1,9 @@
+{
+  "name": "listCloudRecipeImages",
+  "version": "1.0.0",
+  "description": "列出云存储 recipe-images/v2/ 真实存在的 jpg",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

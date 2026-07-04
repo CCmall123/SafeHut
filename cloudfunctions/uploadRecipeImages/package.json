@@ -1,0 +1,9 @@
+{
+  "name": "uploadRecipeImages",
+  "version": "1.0.0",
+  "description": "下载真实菜品图并上传到云存储，更新 recipes.imageUrl 为 fileID",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

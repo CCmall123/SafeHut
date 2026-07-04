@@ -1,0 +1,185 @@
+<!-- 菜谱详情页 - 薄荷绿中国风 -->
+<view class="page" wx:if="{{recipe}}">
+  <!-- 状态栏 -->
+  <view class="status-bar"></view>
+
+  <!-- 顶部竹节装饰 -->
+  <view class="top-bar">
+    <view class="bamboo-node"></view>
+    <view class="bamboo-segment"></view>
+    <view class="bamboo-node"></view>
+    <view class="bamboo-segment"></view>
+    <view class="bamboo-node"></view>
+  </view>
+
+  <!-- 导航栏 -->
+  <view class="navbar">
+    <view class="nav-content">
+      <view class="back-btn" bindtap="onBack">
+        <text class="back-arrow">‹</text>
+      </view>
+      <view class="nav-title">菜谱详情</view>
+      <view class="nav-spacer"></view>
+    </view>
+  </view>
+
+  <!-- 主内容区 -->
+  <scroll-view class="content" scroll-y wx:if="{{!isCookingMode}}">
+    <!-- 菜品视觉卡：图片占满，无图时 emoji 渐变兜底 -->
+    <view class="hero-card {{recipe._hasImg ? 'hero-with-img' : ''}}"
+      style="{{recipe._imageUrl ? 'background-image: url(' + recipe._imageUrl + '); background-size: cover; background-position: center;' : (recipe._hasImg ? 'background-image: url(' + recipe.imageUrl + '); background-size: cover; background-position: center;' : 'background: ' + visual.bg + ';')}}">
+      <!-- 无图片时的 emoji + 装饰层 -->
+      <block wx:if="{{!recipe._hasImg}}">
+        <view class="hero-emoji">{{visual.emoji}}</view>
+        <view class="hero-deco hero-deco-leaf">🌿</view>
+        <view class="hero-deco hero-deco-dot"></view>
+      </block>
+      <view class="hero-info">
+        <view class="recipe-name" style="{{recipe._hasImg ? 'text-shadow: 0 2px 8px rgba(0,0,0,0.5)' : ''}}">{{recipe.name}}</view>
+        <view class="recipe-sub" wx:if="{{recipe.mealTypeText}}">{{recipe.mealTypeText}}</view>
+      </view>
+    </view>
+
+    <!-- 元数据小条 -->
+    <view class="meta-row">
+      <view class="meta-item">
+        <text class="meta-num">{{recipe.totalMinutes}}</text>
+        <text class="meta-label">分钟</text>
+      </view>
+      <view class="meta-divider"></view>
+      <view class="meta-item">
+        <text class="meta-num">{{recipe.difficultyText}}</text>
+        <text class="meta-label">难度</text>
+      </view>
+      <view class="meta-divider"></view>
+      <view class="meta-item">
+        <text class="meta-num">{{recipe.servings}}</text>
+        <text class="meta-label">人份</text>
+      </view>
+    </view>
+
+    <!-- 健康标签 -->
+    <view class="tags-row" wx:if="{{recipe.healthTags && recipe.healthTags.length > 0}}">
+      <view class="health-tag" wx:for="{{recipe.healthTags}}" wx:key="*this">
+        {{recipe.healthTagMap[item] || item}}
+      </view>
+    </view>
+
+    <!-- 所需食材 -->
+    <view class="section" wx:if="{{recipe.mainIngredients && recipe.mainIngredients.length > 0}}">
+      <view class="section-title">
+        <text class="section-icon">🛒</text>
+        食材清单
+      </view>
+      <view class="ingredient-card-grid">
+        <view
+          class="ingredient-card {{item.missing ? 'card-missing' : ''}}"
+          wx:for="{{recipe.mainIngredients}}"
+          wx:key="ingredientId"
+        >
+          <view class="card-emoji">{{item.emoji || '🥗'}}</view>
+          <view class="card-name">{{item.name}}</view>
+          <view class="card-amount">{{item.amount}}{{item.unit}}</view>
+          <view class="card-missing-badge" wx:if="{{item.missing}}">冰箱缺</view>
+        </view>
+      </view>
+      <view class="ingredient-summary" wx:if="{{recipe.condiments && recipe.condiments.length > 0}}">
+        + {{recipe.condiments.length}} 种调料（见下方）
+      </view>
+    </view>
+
+    <!-- 常用调料 -->
+    <view class="section condiment-section" wx:if="{{recipe.condiments && recipe.condiments.length > 0}}">
+      <view class="section-title">
+        <text class="section-icon">🧂</text>
+        家中常备
+      </view>
+      <view class="condiment-list">
+        <view
+          class="condiment-chip"
+          wx:for="{{recipe.condiments}}"
+          wx:key="ingredientId"
+        >
+          <text class="condiment-name">{{item.name}}</text>
+          <text class="condiment-amount">{{item.amount}}{{item.unit}}</text>
+        </view>
+      </view>
+      <view class="condiment-hint">这些调料家家都有，缺什么下楼买</view>
+    </view>
+
+    <!-- 烹饪步骤 -->
+    <view class="section">
+      <view class="section-title">烹饪步骤</view>
+      <view class="step-list">
+        <view
+          class="step-item"
+          wx:for="{{recipe.steps}}"
+          wx:key="order"
+          bindtap="enterCookingMode"
+          data-step="{{index}}"
+        >
+          <view class="step-num">{{chineseNumbers[index]}}</view>
+          <view class="step-text">{{item.text}}</view>
+          <view class="step-arrow">›</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 小贴士 -->
+    <view class="section tip-section" wx:if="{{recipe.tip}}">
+      <view class="section-title">小贴士</view>
+      <view class="tip-content">{{recipe.tip}}</view>
+    </view>
+
+    <!-- 洗碗成本 -->
+    <view class="section">
+      <view class="section-title">洗碗成本</view>
+      <view class="wash-cost">
+        <text class="cost-text">{{recipe.washCostText}}</text>
+        <view class="wash-bar">
+          <view class="wash-bar-fill {{recipe.washCost}}"></view>
+        </view>
+      </view>
+    </view>
+
+    <view class="bottom-safe"></view>
+  </scroll-view>
+
+  <!-- 做菜模式 -->
+  <view class="cooking-mode" wx:if="{{isCookingMode}}">
+    <view class="cooking-card">
+      <view class="cooking-emoji" style="background: {{visual.bg}};">{{visual.emoji}}</view>
+      <view class="cooking-step-num">{{chineseNumbers[currentStep - 1]}}</view>
+      <view class="cooking-step-text">{{currentStepContent}}</view>
+      <view class="cooking-progress">
+        <view
+          class="cooking-dot {{currentStep >= index + 1 ? 'active' : ''}}"
+          wx:for="{{recipe.steps}}"
+          wx:key="order"
+        ></view>
+      </view>
+    </view>
+    <view class="cooking-controls">
+      <view class="cooking-btn prev" bindtap="prevStep" wx:if="{{currentStep > 1}}">上一步</view>
+      <view class="cooking-btn next" bindtap="nextStep" wx:if="{{currentStep < recipe.steps.length}}">下一步</view>
+      <view class="cooking-btn done" bindtap="finishCooking" wx:if="{{currentStep === recipe.steps.length}}">完成！</view>
+    </view>
+  </view>
+
+  <!-- 底部按钮 -->
+  <view class="footer" wx:if="{{!isCookingMode}}">
+    <view class="btn-favorite {{isFavorited ? 'active' : ''}}" bindtap="toggleFavorite">
+      <text class="btn-icon">{{isFavorited ? '★' : '☆'}}</text>
+      <text class="btn-text">{{isFavorited ? '已收藏' : '收藏'}}</text>
+    </view>
+    <view class="btn-cook" bindtap="enterCookingMode">
+      开始做饭
+    </view>
+  </view>
+</view>
+
+<!-- 加载中 -->
+<view class="loading" wx:if="{{!recipe}}">
+  <view class="loading-icon">🍳</view>
+  <view class="loading-text">加载中...</view>
+</view>

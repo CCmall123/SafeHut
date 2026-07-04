@@ -1,0 +1,57 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/fridge/index",
+    "pages/recipes/index",
+    "pages/recipe/index",
+    "pages/profile/index",
+    "pages/onboarding/index",
+    "pages/wheel/index",
+    "pages/favorites/index",
+    "pages/logs/index",
+    "pages/allergies/index",
+    "pages/createRecipe/index"
+  ],
+  "window": {
+    "backgroundColor": "#F0F7F4",
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#3D8570",
+    "navigationBarTitleText": "食安小栈",
+    "navigationBarTextStyle": "white"
+  },
+  "tabBar": {
+    "color": "#5A6B5C",
+    "selectedColor": "#5BA88F",
+    "backgroundColor": "#FAFDFB",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "首页",
+        "iconPath": "images/tab-home.png",
+        "selectedIconPath": "images/tab-home-selected.png"
+      },
+      {
+        "pagePath": "pages/recipes/index",
+        "text": "菜谱",
+        "iconPath": "images/tab-recipes.png",
+        "selectedIconPath": "images/tab-recipes-selected.png"
+      },
+      {
+        "pagePath": "pages/fridge/index",
+        "text": "冰箱",
+        "iconPath": "images/tab-fridge.png",
+        "selectedIconPath": "images/tab-fridge-selected.png"
+      },
+      {
+        "pagePath": "pages/profile/index",
+        "text": "我的",
+        "iconPath": "images/tab-profile.png",
+        "selectedIconPath": "images/tab-profile-selected.png"
+      }
+    ]
+  },
+  "sitemapLocation": "sitemap.json",
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents"
+}

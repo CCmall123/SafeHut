@@ -1,0 +1,478 @@
+<!-- 冰箱页 - 薄荷绿中国风 -->
+<view class="page">
+  <!-- 顶部状态栏占位 -->
+  <view class="status-bar"></view>
+
+  <!-- 顶部竹节装饰 -->
+  <view class="top-bar">
+    <view class="bamboo-node"></view>
+    <view class="bamboo-segment"></view>
+    <view class="bamboo-node"></view>
+  </view>
+
+  <!-- 导航栏 -->
+  <view class="navbar">
+    <view class="nav-content">
+      <view class="nav-left">
+        <view class="nav-title">我的冰箱</view>
+        <view class="nav-sub">新鲜食材 · 安心之选</view>
+      </view>
+<view class="nav-right">
+          <view class="nav-action" bindtap="showAddModal" wx:if="{{!isGuest}}">
+            <text class="action-icon">+</text>
+          </view>
+          <view class="nav-action-locked" wx:else bindtap="showAddModal">
+            <text class="action-locked-icon">🔒</text>
+          </view>
+        </view>
+    </view>
+  </view>
+
+  <!-- 统计概览 -->
+  <view class="fridge-overview">
+    <view class="overview-item">
+      <view class="overview-icon mint">
+        <text>🥬</text>
+      </view>
+      <view class="overview-info">
+        <view class="overview-num">{{totalCount}}</view>
+        <view class="overview-label">种食材</view>
+      </view>
+    </view>
+    <view class="overview-divider"></view>
+    <view class="overview-item">
+      <view class="overview-icon danger">
+        <text>🗑️</text>
+      </view>
+      <view class="overview-info">
+        <view class="overview-num danger">{{expiredCount}}</view>
+        <view class="overview-label">已过期</view>
+      </view>
+    </view>
+    <view class="overview-divider"></view>
+    <view class="overview-item">
+      <view class="overview-icon gold">
+        <text>⏰</text>
+      </view>
+      <view class="overview-info">
+        <view class="overview-num warning">{{expiringCount}}</view>
+        <view class="overview-label">临期提醒</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 分类 Tab -->
+  <view class="category-section">
+    <scroll-view class="category-scroll" scroll-x>
+      <view class="category-list">
+        <view
+          class="category-item {{currentCategory === 'all' ? 'active' : ''}}"
+          bindtap="selectCategory"
+          data-category="all"
+        >
+          <text class="cat-icon">📦</text>
+          <text class="cat-text">全部</text>
+        </view>
+        <view
+          class="category-item {{currentCategory === 'expired' ? 'active' : ''}}"
+          bindtap="selectCategory"
+          data-category="expired"
+          wx:if="{{expiredCount > 0}}"
+        >
+          <text class="cat-icon">🗑️</text>
+          <text class="cat-text danger">过期</text>
+        </view>
+        <view
+          class="category-item {{currentCategory === 'expiring' ? 'active' : ''}}"
+          bindtap="selectCategory"
+          data-category="expiring"
+          wx:if="{{expiringCount > 0}}"
+        >
+          <text class="cat-icon">⏰</text>
+          <text class="cat-text warning">临期</text>
+        </view>
+        <view
+          class="category-item {{currentCategory === 'vegetable' ? 'active' : ''}}"
+          bindtap="selectCategory"
+          data-category="vegetable"
+        >
+          <text class="cat-icon">🥬</text>
+          <text class="cat-text">蔬菜</text>
+        </view>
+        <view
+          class="category-item {{currentCategory === 'meat' ? 'active' : ''}}"
+          bindtap="selectCategory"
+          data-category="meat"
+        >
+          <text class="cat-icon">🥩</text>
+          <text class="cat-text">肉类</text>
+        </view>
+        <view
+          class="category-item {{currentCategory === 'egg' ? 'active' : ''}}"
+          bindtap="selectCategory"
+          data-category="egg"
+        >
+          <text class="cat-icon">🥚</text>
+          <text class="cat-text">蛋奶</text>
+        </view>
+        <view
+          class="category-item {{currentCategory === 'seasoning' ? 'active' : ''}}"
+          bindtap="selectCategory"
+          data-category="seasoning"
+        >
+          <text class="cat-icon">🧂</text>
+          <text class="cat-text">调料</text>
+        </view>
+        <view
+          class="category-item {{currentCategory === 'other' ? 'active' : ''}}"
+          bindtap="selectCategory"
+          data-category="other"
+        >
+          <text class="cat-icon">📝</text>
+          <text class="cat-text">其他</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 食材列表 -->
+  <scroll-view class="ingredient-list" scroll-y>
+    <!-- 过期食材 -->
+    <view class="expired-section" wx:if="{{!isGuest && expiredItems.length > 0}}">
+      <view class="expired-header">
+        <text class="expired-icon">🗑️</text>
+        <text class="expired-title">已过期食材</text>
+        <text class="expired-count">{{expiredItems.length}}种</text>
+      </view>
+      <view class="expired-banner">
+        <text class="banner-icon">⚠️</text>
+        <text class="banner-text">建议尽快清理，避免污染其他食材</text>
+      </view>
+      <view class="expired-grid">
+        <view
+          class="ingredient-card expired"
+          wx:for="{{expiredItems}}"
+          wx:for-item="item"
+          wx:for-index="idx"
+          wx:key="ingredientId"
+        >
+          <view class="card-dot danger-dot"></view>
+          <view class="card-info">
+            <view class="card-name">
+              <text wx:if="{{item.storageDisplay === 'frozen'}}" class="frozen-tag">冷冻</text>
+              <text class="{{item.isExpired ? 'danger-text' : ''}}">{{item.name}}</text>
+            </view>
+            <view class="card-meta">
+              <text class="card-amount">{{item.amount}}{{item.unit}}</text>
+              <text wx:if="{{item.isExpired}}" class="card-exp danger-tag">已过期</text>
+              <text wx:elif="{{item.freshnessLevel === 'warning'}}" class="card-exp warning-tag">{{item.freshnessText}}</text>
+              <text wx:elif="{{item.freshnessLevel === 'normal'}}" class="card-exp normal-tag">{{item.freshnessText}}</text>
+              <text wx:elif="{{item.freshnessText}}" class="card-exp">{{item.freshnessText}}</text>
+            </view>
+            <view class="card-added {{item.isExpired ? 'danger-text' : ''}}">{{item.addedTimeText}}</view>
+          </view>
+          <view
+            class="btn-discard"
+            bindtap="discardExpired"
+            data-id="{{item.ingredientId}}"
+            data-name="{{item.name}}"
+            data-idx="{{idx}}"
+            data-section="expired"
+            hover-class="btn-discard-hover"
+          >
+            <text class="btn-discard-icon">🗑️</text>
+            <text class="btn-discard-text">已扔</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 临期食材 -->
+    <view class="expiring-section" wx:if="{{!isGuest && expiringItems.length > 0}}">
+      <view class="expiring-header">
+        <text class="expiring-icon">⚠️</text>
+        <text class="expiring-title">临期食材</text>
+        <text class="expiring-count">{{expiringItems.length}}种</text>
+      </view>
+      <view class="expiring-banner">
+        <text class="banner-icon">💡</text>
+        <text class="banner-text">临期食材快用掉；不用也可以直接丢弃</text>
+      </view>
+      <view class="expiring-grid">
+        <view
+          class="ingredient-card expiring"
+          wx:for="{{expiringItems}}"
+          wx:for-item="item"
+          wx:for-index="idx"
+          wx:key="ingredientId"
+        >
+          <view class="card-dot warning-dot"></view>
+          <view class="card-info">
+            <view class="card-name">
+              <text wx:if="{{item.storageDisplay === 'frozen'}}" class="frozen-tag">冷冻</text>
+              {{item.name}}
+            </view>
+            <view class="card-meta">
+              <text class="card-amount">{{item.amount}}{{item.unit}}</text>
+              <text wx:if="{{item.freshnessLevel === 'warning'}}" class="card-exp warning-tag">{{item.freshnessText}}</text>
+              <text wx:elif="{{item.freshnessLevel === 'normal'}}" class="card-exp normal-tag">{{item.freshnessText}}</text>
+              <text wx:elif="{{item.freshnessText}}" class="card-exp">{{item.freshnessText}}</text>
+            </view>
+            <view class="card-added">{{item.addedTimeText}}</view>
+          </view>
+          <view
+            class="btn-discard btn-discard-soft"
+            bindtap="discardExpired"
+            data-id="{{item.ingredientId}}"
+            data-name="{{item.name}}"
+            data-idx="{{idx}}"
+            data-section="expiring"
+            hover-class="btn-discard-hover"
+          >
+            <text class="btn-discard-icon">🗑️</text>
+            <text class="btn-discard-text">丢弃</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 正常食材 -->
+    <view class="normal-section" wx:if="{{!isGuest}}">
+      <view class="section-header" wx:if="{{normalItems.length > 0}}">
+        <text class="section-title">我的食材</text>
+        <text class="section-count">{{normalItems.length}}种</text>
+      </view>
+
+      <view
+        class="ingredient-card"
+        wx:for="{{normalItems}}"
+        wx:for-item="item"
+        wx:for-index="idx"
+        wx:key="ingredientId"
+        bindlongpress="deleteIngredient"
+        data-id="{{item.ingredientId}}"
+        data-name="{{item.name}}"
+        data-idx="{{idx}}"
+      >
+        <view class="card-dot"></view>
+          <view class="card-info">
+            <view class="card-name">
+              <text wx:if="{{item.storageDisplay === 'frozen'}}" class="frozen-tag">冷冻</text>
+              {{item.name}}
+            </view>
+            <view class="card-meta">
+              <text class="card-amount">{{item.amount}} {{item.unit}}</text>
+              <text wx:if="{{item.freshnessLevel === 'warning'}}" class="card-freshness warning-tag">{{item.freshnessText}}</text>
+              <text wx:elif="{{item.freshnessLevel === 'normal'}}" class="card-freshness normal-tag">{{item.freshnessText}}</text>
+              <text wx:elif="{{item.freshnessText}}" class="card-freshness">{{item.freshnessText}}</text>
+            </view>
+            <view class="card-added">{{item.addedTimeText}}</view>
+          </view>
+      </view>
+    </view>
+
+    <!-- 游客空状态 -->
+    <view class="empty-state" wx:if="{{isGuest && normalItems.length === 0 && expiringItems.length === 0}}">
+      <view class="empty-illustration">
+        <view class="empty-icon-wrap">
+          <text class="empty-icon">🔒</text>
+        </view>
+        <view class="empty-decoration"></view>
+      </view>
+      <view class="empty-title">请先登录</view>
+      <view class="empty-sub">登录后即可添加和管理您的食材</view>
+      <view class="empty-action" bindtap="goToLoginFromFridge">
+        <text>去登录</text>
+      </view>
+    </view>
+
+    <!-- 登录用户无任何食材 -->
+    <view class="empty-state" wx:if="{{!isGuest && normalItems.length === 0 && expiringItems.length === 0 && expiredItems.length === 0}}">
+      <view class="empty-illustration">
+        <view class="empty-icon-wrap">
+          <text class="empty-icon">🥣</text>
+        </view>
+        <view class="empty-decoration"></view>
+      </view>
+      <view class="empty-title">冰箱空空如也</view>
+      <view class="empty-sub">点击右上角「+」添加食材</view>
+    </view>
+  </scroll-view>
+
+  <!-- 添加食材弹窗 -->
+  <view class="modal" wx:if="{{showAddModal}}">
+    <view class="modal-mask" bindtap="hideAddModal"></view>
+    <view class="modal-content">
+      <view class="modal-header">
+        <view class="modal-title">添加食材</view>
+        <view class="modal-close" bindtap="hideAddModal">×</view>
+      </view>
+      <view class="modal-body">
+
+        <!-- ===== 快捷添加区 ===== -->
+        <view class="quick-add">
+          <view class="quick-title">快捷添加</view>
+          <view class="quick-grid">
+            <view
+              class="quick-item {{selectedQuick.name === item.name ? 'selected' : ''}}"
+              wx:for="{{quickIngredients}}"
+              wx:key="name"
+              bindtap="tapQuickItem"
+              data-item="{{item}}"
+            >
+              <text class="quick-icon">{{item.icon}}</text>
+              <text class="quick-name">{{item.name}}</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- ===== 快捷食材的数量+时间设置（选中后显示） ===== -->
+        <view class="quick-settings" wx:if="{{selectedQuick}}">
+          <view class="settings-card">
+            <!-- 食材名 + 数量 -->
+            <view class="setting-row">
+              <view class="setting-label">
+                <text class="setting-icon">{{selectedQuick.icon}}</text>
+                <text class="setting-name">{{selectedQuick.name}}</text>
+              </view>
+              <view class="stepper">
+                <view class="stepper-btn" bindtap="quickMinus">−</view>
+                <input
+                  class="stepper-input"
+                  type="number"
+                  value="{{quickAmount}}"
+                  bindinput="onQuickAmountInput"
+                ></input>
+                <view class="stepper-btn" bindtap="quickPlus">+</view>
+              </view>
+              <picker mode="selector" range="{{units}}" bindchange="onQuickUnitChange">
+                <view class="unit-picker">{{quickUnit}} ▾</view>
+              </picker>
+            </view>
+
+            <!-- 设置时间 -->
+            <view class="time-row">
+              <text class="time-row-icon">🕐</text>
+              <picker
+                class="time-edit"
+                mode="multiSelector"
+                bindchange="onTimeChange"
+                value="{{timeMultiIndex}}"
+                range="{{timeMultiArray}}"
+              >
+                <view class="time-val {{useNow ? 'time-val-now' : ''}}">{{addedTimeText}}</view>
+              </picker>
+              <view class="time-right">
+                <button
+                  class="tag-now {{useNow ? 'on' : ''}}"
+                  bindtap="useNowTime"
+                >此刻</button>
+              </view>
+            </view>
+
+            <!-- 存储方式 -->
+            <view class="storage-row">
+              <text class="storage-label">存储方式</text>
+              <view class="storage-tabs">
+                <view
+                  class="storage-tab {{storage === 'fresh' ? 'on' : ''}}"
+                  bindtap="switchStorage"
+                  data-storage="fresh"
+                >
+                  <text class="storage-icon">❄️</text>
+                  <text class="storage-text">冷藏</text>
+                </view>
+                <view
+                  class="storage-tab {{storage === 'frozen' ? 'on' : ''}}"
+                  bindtap="switchStorage"
+                  data-storage="frozen"
+                >
+                  <text class="storage-icon">🧊</text>
+                  <text class="storage-text">冷冻</text>
+                </view>
+              </view>
+            </view>
+
+            <!-- 确认添加按钮 -->
+            <button class="btn-add" bindtap="submitQuick">
+              <text class="btn-text">确认添加</text>
+            </button>
+          </view>
+        </view>
+
+        <!-- ===== 自定义添加 ===== -->
+        <view class="custom-add">
+          <view class="custom-title">自定义添加</view>
+          <view class="custom-form">
+            <input
+              class="custom-input"
+              placeholder="食材名称"
+              value="{{customName}}"
+              bindinput="onCustomNameInput"
+            />
+            <input
+              class="custom-input small"
+              type="number"
+              placeholder="数量"
+              value="{{customAmount}}"
+              bindinput="onCustomAmountInput"
+            />
+            <picker mode="selector" range="{{units}}" bindchange="onCustomUnitChange">
+              <view class="custom-unit">{{customUnit}}</view>
+            </picker>
+          </view>
+          <!-- 设置时间 -->
+          <view class="time-row">
+            <text class="time-row-icon">🕐</text>
+            <picker
+              class="time-edit"
+              mode="multiSelector"
+              bindchange="onTimeChange"
+              value="{{timeMultiIndex}}"
+              range="{{timeMultiArray}}"
+            >
+              <view class="time-val {{useNow ? 'time-val-now' : ''}}">{{addedTimeText}}</view>
+            </picker>
+            <view class="time-right">
+              <button
+                class="tag-now {{useNow ? 'on' : ''}}"
+                bindtap="useNowTime"
+              >此刻</button>
+            </view>
+          </view>
+          <!-- 存储方式 -->
+          <view class="storage-row">
+            <text class="storage-label">存储方式</text>
+            <view class="storage-tabs">
+              <view
+                class="storage-tab {{storage === 'fresh' ? 'on' : ''}}"
+                bindtap="switchStorage"
+                data-storage="fresh"
+              >
+                <text class="storage-icon">❄️</text>
+                <text class="storage-text">冷藏</text>
+              </view>
+              <view
+                class="storage-tab {{storage === 'frozen' ? 'on' : ''}}"
+                bindtap="switchStorage"
+                data-storage="frozen"
+              >
+                <text class="storage-icon">🧊</text>
+                <text class="storage-text">冷冻</text>
+              </view>
+            </view>
+          </view>
+
+          <button class="btn-add" bindtap="addCustom">
+            <text class="btn-icon">+</text>
+            <text class="btn-text">添加</text>
+          </button>
+        </view>
+
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部安全区 -->
+  <view class="bottom-safe"></view>
+</view>

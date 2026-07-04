@@ -1,0 +1,31 @@
+---
+description: SafeHut Agent 宪法 — 产品 + 云开发技术完整准则
+alwaysApply: true
+---
+
+# SafeHut Agent 宪法（强制）
+
+**唯一准则文件**：项目根目录 [`AGENTS.md`](../../AGENTS.md)（含第一部分产品宪法 + 第二部分云开发编码规范全文）。
+
+## 产品边界
+
+- 微信小程序 + 微信云开发，**自己动手做饭**；用餐规模暂不限制，以后续需求文档为准
+- 核心链路：冰箱食材 → 推荐决策 → 菜谱步骤 → 记录轮换
+- MVP 外功能（外卖、支付、AI 对话等）须用户明确批准
+
+## 技术铁律（详见 AGENTS.md 第二部分）
+
+- 前端仅 `miniprogram/`：`wx.*` + `wx.cloud.*`；禁止 fetch/axios/DOM/Node 模块/Vue/React
+- 后端仅 `cloudfunctions/`：`wx-server-sdk`，`cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })`
+- 鉴权：`cloud.getWXContext().OPENID`；返回 `{ success, data?, errMsg? }`
+- 新页面注册 `app.json`；集合 snake_case；安全规则最小权限
+- 云函数部署：「上传并部署：云端安装依赖」
+
+## 编码原则
+
+- 读先于写；最小 diff；不过度工程；2 空格；中文 UI
+- 禁止主动 git commit/push（除非用户明确要求）
+
+## 优先级
+
+`AGENTS.md` 第一部分（产品）> `AGENTS.md` 第二部分（技术）> 微信官方文档 > 会话指令

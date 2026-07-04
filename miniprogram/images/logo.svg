@@ -1,0 +1,51 @@
+<svg width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- 外圈 - 传统回纹边框 -->
+  <circle cx="100" cy="100" r="95" stroke="url(#borderGradient)" stroke-width="4" fill="none" stroke-dasharray="8 4"/>
+  
+  <!-- 主背景 -->
+  <circle cx="100" cy="100" r="82" fill="url(#bgGradient)"/>
+  
+  <!-- 锅/碗主体 - 代表饮食 -->
+  <path d="M55 105 C55 85 70 65 100 65 C130 65 145 85 145 105 L145 115 C145 125 138 135 130 135 L70 135 C62 135 55 125 55 115 Z" fill="white" opacity="0.95"/>
+  
+  <!-- 锅盖把手 -->
+  <rect x="90" y="58" width="20" height="8" rx="4" fill="white" opacity="0.9"/>
+  
+  <!-- 蒸汽 - 上升的热气 -->
+  <path d="M80 52 C80 48 82 45 80 42 C78 39 82 35 80 32" stroke="white" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+  <path d="M100 48 C100 43 103 39 100 35 C97 31 102 26 100 22" stroke="white" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+  <path d="M120 52 C120 48 122 45 120 42 C118 39 122 35 120 32" stroke="white" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+  
+  <!-- 碗内的食物/内容 -->
+  <ellipse cx="100" cy="95" rx="30" ry="12" fill="#8FCBB0" opacity="0.6"/>
+  
+  <!-- 筷子 - 中国元素 -->
+  <path d="M125 85 L145 55" stroke="white" stroke-width="3" stroke-linecap="round"/>
+  <path d="M135 88 L150 62" stroke="white" stroke-width="3" stroke-linecap="round"/>
+  
+  <!-- 安全/健康徽章 -->
+  <circle cx="100" cy="115" r="18" fill="white"/>
+  <path d="M92 115 L98 121 L110 109" stroke="#5BA88F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  
+  <!-- 小屋顶装饰 - 小栈 -->
+  <path d="M60 70 L100 45 L140 70" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+  
+  <!-- 装饰点 - 梅花元素 -->
+  <circle cx="65" cy="80" r="2" fill="#C9A961" opacity="0.6"/>
+  <circle cx="135" cy="80" r="2" fill="#C9A961" opacity="0.6"/>
+  
+  <defs>
+    <!-- 边框渐变 -->
+    <linearGradient id="borderGradient" x1="0" y1="0" x2="200" y2="200">
+      <stop offset="0%" stop-color="#5BA88F"/>
+      <stop offset="50%" stop-color="#C9A961"/>
+      <stop offset="100%" stop-color="#5BA88F"/>
+    </linearGradient>
+    
+    <!-- 背景渐变 -->
+    <radialGradient id="bgGradient" cx="0.3" cy="0.3" r="0.7">
+      <stop offset="0%" stop-color="#5BA88F"/>
+      <stop offset="100%" stop-color="#3D8570"/>
+    </radialGradient>
+  </defs>
+</svg>

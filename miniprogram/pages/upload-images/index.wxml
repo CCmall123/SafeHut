@@ -1,0 +1,74 @@
+<view class="container">
+  <view class="header">
+    <text class="title">菜谱图片批量上传</text>
+    <text class="subtitle">共 {{total}} 道菜，已处理 {{current}}/{{total}}</text>
+  </view>
+
+  <view class="stats">
+    <view class="stat-item">
+      <text class="stat-num">{{uploaded}}</text>
+      <text class="stat-label">已上传</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-num">{{updated}}</text>
+      <text class="stat-label">DB 已更新</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-num">{{failed}}</text>
+      <text class="stat-label">失败</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-num">{{skipped}}</text>
+      <text class="stat-label">跳过</text>
+    </view>
+  </view>
+
+  <view class="status">
+    <text>{{status}}</text>
+  </view>
+
+  <button
+    class="btn-diagnose"
+    bindtap="diagnose"
+    disabled="{{running}}"
+  >
+    🔍 诊断（查看哪些缺图）
+  </button>
+
+  <button
+    class="btn-debug"
+    bindtap="debugRecipes"
+    disabled="{{running}}"
+  >
+    🔎 调试（查看 DB 里有什么菜谱）
+  </button>
+
+  <button
+    class="btn-dedupe"
+    bindtap="dedupeRecipes"
+    disabled="{{running}}"
+  >
+    🧹 去重（同名菜谱只留一条）
+  </button>
+
+  <button
+    class="btn-bind"
+    bindtap="bindFileIds"
+    disabled="{{running}}"
+  >
+    🔗 绑定 fileID（云端已有图 → DB）
+  </button>
+
+  <button
+    class="btn-primary"
+    bindtap="startUpload"
+    disabled="{{running}}"
+    loading="{{running}}"
+  >
+    {{running ? '上传中...' : (done ? '重新上传' : '开始上传')}}
+  </button>
+
+  <view class="warn" wx:if="{{!running}}">
+    <text>⚠ 用完后请删除本页面与代码</text>
+  </view>
+</view>

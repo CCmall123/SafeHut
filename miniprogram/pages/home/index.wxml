@@ -1,0 +1,490 @@
+<!-- 首页 - 薄荷绿中国风 -->
+<view class="page">
+  <!-- 状态栏 -->
+  <view class="status-bar"></view>
+
+  <!-- 顶部竹节装饰 -->
+  <view class="top-bar">
+    <view class="bamboo-node"></view>
+    <view class="bamboo-segment"></view>
+    <view class="bamboo-node"></view>
+    <view class="bamboo-segment"></view>
+    <view class="bamboo-node"></view>
+  </view>
+
+  <!-- 导航栏 -->
+  <view class="navbar">
+    <view class="nav-content">
+      <view class="nav-left">
+        <view class="nav-title gradient-text">食安小栈</view>
+        <view class="nav-sub">一箸知味 · 安享家厨</view>
+      </view>
+      <view class="nav-right">
+        <view class="weather-card glow-breathe" bindtap="onWeatherTap">
+          <text class="weather-icon">{{weatherEmoji}}</text>
+          <view class="weather-info">
+            <view class="weather-temp-row">
+              <text class="weather-temp">{{weatherTemp || '--'}}</text>
+              <text class="weather-city" wx:if="{{weatherCity}}">·{{weatherCity}}</text>
+              <text class="weather-city weather-city-tap" wx:else>选城市</text>
+            </view>
+            <text class="weather-desc">{{weatherDesc || '加载中'}}</text>
+            <view class="weather-extra" wx:if="{{weatherFeelsLike || weatherHumidity || weatherWind}}">
+              <text wx:if="{{weatherFeelsLike}}">{{weatherFeelsLike}}</text>
+              <text wx:if="{{weatherFeelsLike && (weatherHumidity || weatherWind)}}" class="weather-extra-dot"> · </text>
+              <text wx:if="{{weatherHumidity}}">{{weatherHumidity}}</text>
+              <text wx:if="{{weatherHumidity && weatherWind}}" class="weather-extra-dot"> · </text>
+              <text wx:if="{{weatherWind}}">{{weatherWind}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 主内容区 -->
+  <scroll-view class="content" scroll-y>
+
+    <!-- 游客提示条 -->
+    <view class="guest-banner" wx:if="{{isGuest}}">
+      <text class="guest-banner-icon">👀</text>
+      <view class="guest-banner-text">
+        <view class="guest-banner-title">您正在以访客身份浏览</view>
+        <view class="guest-banner-sub">登录后即可使用菜品推荐、转盘选菜等功能</view>
+      </view>
+      <view class="guest-banner-btn" bindtap="goToLogin">去登录</view>
+    </view>
+    
+    <!-- 问候卡片 -->
+    <view class="hero-card gradient-card shadow-lift">
+      <!-- 浮动微粒背景 -->
+      <view class="particles-container">
+        <view class="particle particle-1"></view>
+        <view class="particle particle-2"></view>
+        <view class="particle particle-3"></view>
+        <view class="particle particle-4"></view>
+        <view class="particle particle-5"></view>
+      </view>
+
+      <!-- 装饰元素 -->
+      <view class="hero-deco-left">
+        <view class="deco-leaf pulse-ring">🥬</view>
+      </view>
+      <view class="hero-deco-right">
+        <view class="deco-bowl-icon badge-pulse">🍚</view>
+      </view>
+
+      <view class="hero-content">
+        <!-- 顶部：农历 · 干支年 · 星期 -->
+        <view class="hero-meta">
+          <text class="meta-gz">{{ganzhiYear}}</text>
+          <text class="meta-sep">·</text>
+          <text class="meta-lunar">{{lunarText}}</text>
+          <text class="meta-sep">·</text>
+          <text class="meta-weekday">{{weekdayText}}</text>
+          <text class="meta-solar" wx:if="{{festival}}">· {{festival}}</text>
+        </view>
+
+        <!-- 主体：大字时间 + 日期 -->
+        <view class="hero-time-row">
+          <view class="hero-time">
+            <view class="time-block"><text class="time-num">{{currentHour}}</text></view>
+            <view class="time-sep"><text class="time-sep-text">{{colon1}}</text></view>
+            <view class="time-block"><text class="time-num">{{currentMin}}</text></view>
+            <view class="time-sep time-sep-sec"><text class="time-sep-text">{{colon2}}</text></view>
+            <view class="time-block time-block-sec"><text class="time-num time-num-sec">{{currentSec}}</text></view>
+          </view>
+          <view class="hero-date">
+            <text class="date-text">{{dateText}}</text>
+            <text class="date-cn">{{dateCNText}}</text>
+          </view>
+        </view>
+
+        <view class="hero-quote">「</view>
+        <view class="greeting gradient-text-gold">— {{greetingText}} —</view>
+        <view class="main-question">今晚<text class="highlight">吃</text>什么</view>
+        <view class="hero-quote hero-quote-right">」</view>
+      </view>
+    </view>
+
+    <!-- 快捷状态栏 -->
+    <view class="quick-status gradient-card">
+      <view class="status-item glow-breathe" bindtap="goToFridge">
+        <view class="status-icon mint">
+          <text>🧊</text>
+        </view>
+        <view class="status-info">
+          <view class="status-num">{{fridgeCount}}</view>
+          <view class="status-label">冰箱食材</view>
+        </view>
+      </view>
+      
+      <view class="status-divider"></view>
+      
+      <view class="status-item glow-gold" bindtap="goToLogs">
+        <view class="status-icon ruby">
+          <text>🔥</text>
+        </view>
+        <view class="status-info">
+          <view class="status-num">{{cookStreak}}</view>
+          <view class="status-label">连续做饭</view>
+        </view>
+      </view>
+      
+      <view class="status-divider"></view>
+      
+      <view class="status-item" bindtap="goToFavorites">
+        <view class="status-icon gold">
+          <text>⭐</text>
+        </view>
+        <view class="status-info">
+          <view class="status-num">{{favCount}}</view>
+          <view class="status-label">收藏菜谱</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 天气建议条 + 预报 -->
+    <view class="weather-tip-card gradient-card" wx:if="{{weatherTip || weatherTrafficTip}}">
+      <view class="weather-tip-head">
+        <text class="weather-tip-icon">{{weatherEmoji}}</text>
+        <text class="weather-tip-text">{{weatherTip || weatherTrafficTip}}</text>
+      </view>
+      <view class="weather-tip-sub" wx:if="{{weatherTip && weatherTrafficTip}}">出行提示：{{weatherTrafficTip}}</view>
+      <scroll-view scroll-x class="forecast-strip" wx:if="{{weatherForecast.length > 1}}">
+        <view class="forecast-item" wx:for="{{weatherForecast}}" wx:key="date">
+          <text class="forecast-day">{{index === 0 ? '今天' : (index === 1 ? '明天' : '后天')}}</text>
+          <text class="forecast-emoji">{{item.emoji}}</text>
+          <text class="forecast-range">{{item.minC}}°~{{item.maxC}}°</text>
+          <text class="forecast-desc">{{item.descZh}}</text>
+        </view>
+      </scroll-view>
+      <view class="weather-tip-meta" wx:if="{{weatherUpdatedAt || weatherSource === 'llm'}}">
+        {{weatherUpdatedAt}}<text wx:if="{{weatherUpdatedAt && weatherSource === 'llm'}}"> · </text><text wx:if="{{weatherSource === 'llm'}}">智能体预报</text>
+      </view>
+    </view>
+
+    <!-- 自己造菜入口 -->
+    <view class="self-create-card" bindtap="onCreateRecipe" hover-class="self-create-hover">
+      <view class="self-create-icon">🧪</view>
+      <view class="self-create-text">
+        <view class="self-create-title">自己造一道菜</view>
+        <view class="self-create-sub">输入手头食材，AI 帮你出主意</view>
+      </view>
+      <view class="self-create-arrow">›</view>
+    </view>
+
+    <!-- 过期食材警告条 -->
+    <view class="expired-warning" wx:if="{{hasExpired && expiredIngredients.length > 0}}">
+      <view class="warning-header">
+        <text class="warning-icon">🗑️</text>
+        <view class="warning-text-wrap">
+          <text class="warning-title">冰箱有食材已过期</text>
+          <text class="warning-sub">{{warningTip}}</text>
+        </view>
+      </view>
+      <view class="warning-list">
+        <text class="warning-tag" wx:for="{{expiredIngredients}}" wx:key="ingredientId">× {{item.name}}</text>
+      </view>
+      <view class="warning-action" bindtap="goToFridge">
+        <text>去清理</text>
+        <text class="action-arrow">›</text>
+      </view>
+    </view>
+
+    <!-- 餐次选择 -->
+    <view class="section">
+      <view class="section-header">
+        <view class="section-title gradient-text">餐次</view>
+        <view class="section-tip">选择当前想吃的</view>
+      </view>
+      <view class="meal-tabs">
+        <view
+          class="meal-tab {{currentMeal === 'breakfast' ? 'active' : ''}}"
+          bindtap="selectMeal"
+          data-meal="breakfast"
+        >
+          <text class="meal-icon">🌅</text>
+          <text class="meal-text">早餐</text>
+        </view>
+        <view
+          class="meal-tab {{currentMeal === 'lunch' ? 'active' : ''}}"
+          bindtap="selectMeal"
+          data-meal="lunch"
+        >
+          <text class="meal-icon">☀️</text>
+          <text class="meal-text">午餐</text>
+        </view>
+        <view
+          class="meal-tab {{currentMeal === 'dinner' ? 'active' : ''}}"
+          bindtap="selectMeal"
+          data-meal="dinner"
+        >
+          <text class="meal-icon">🌙</text>
+          <text class="meal-text">晚餐</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 口味选择 -->
+    <view class="section">
+      <view class="section-header">
+        <view class="section-title gradient-text">口味</view>
+        <view class="section-tip">想吃什么口味</view>
+      </view>
+      <view class="taste-row">
+        <view
+          class="taste-btn {{tasteSelectedMap[item.value] ? 'active' : ''}}"
+          wx:for="{{tasteOptions}}"
+          wx:key="value"
+          bindtap="toggleTaste"
+          data-value="{{item.value}}"
+        >
+          <text class="taste-icon">{{item.icon}}</text>
+          <text class="taste-label">{{item.label}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 用餐人数 -->
+    <view class="section">
+      <view class="section-header">
+        <view class="section-title gradient-text">人数</view>
+        <view class="section-tip">准备几份</view>
+      </view>
+      <view class="people-row">
+        <view
+          class="people-btn {{servings === 1 ? 'active' : ''}}"
+          bindtap="selectServings"
+          data-servings="1"
+        >
+          <view class="people-num">壹</view>
+          <view class="people-label">人</view>
+        </view>
+        <view
+          class="people-btn {{servings === 2 ? 'active' : ''}}"
+          bindtap="selectServings"
+          data-servings="2"
+        >
+          <view class="people-num">贰</view>
+          <view class="people-label">人</view>
+        </view>
+        <view
+          class="people-btn {{servings === 3 ? 'active' : ''}}"
+          bindtap="selectServings"
+          data-servings="3"
+        >
+          <view class="people-num">叁</view>
+          <view class="people-label">人</view>
+        </view>
+        <view
+          class="people-btn {{servings === 4 ? 'active' : ''}}"
+          bindtap="selectServings"
+          data-servings="4"
+        >
+          <view class="people-num">肆</view>
+          <view class="people-label">人</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 推荐按钮 -->
+    <view class="action-section">
+      <!-- 装饰蒸汽 -->
+      <view class="deco-steam-wrap">
+        <view class="steam-lines">
+          <view class="steam-line"></view>
+          <view class="steam-line"></view>
+          <view class="steam-line"></view>
+        </view>
+        <view class="steam-ripple"></view>
+        <view class="steam-ripple"></view>
+      </view>
+      <button class="recommend-btn pulse-ring {{isGuest ? 'recommend-btn-locked' : ''}}" bindtap="doRecommend" loading="{{isLoading}}">
+        <text class="btn-deco-left">◆</text>
+        <text class="btn-text">{{isGuest ? '登录后推荐菜品' : '开始推荐'}}</text>
+        <text class="btn-deco-right">◆</text>
+      </button>
+    </view>
+
+    <!-- 推荐结果区 -->
+    <block wx:if="{{recommendation}}">
+      <!-- 主推卡片 -->
+      <view class="section">
+        <view class="section-header">
+          <view class="section-title gradient-text">{{recommendation.aiPowered ? 'AI 智能推荐' : '今日推荐'}}</view>
+          <view class="section-badge badge-pulse" wx:if="{{recommendation.aiPowered}}">AI</view>
+          <view class="section-badge badge-pulse" wx:else>精选</view>
+        </view>
+        <view class="weather-trend" wx:if="{{weatherTrend}}">
+          <text class="weather-trend-icon">{{weatherEmoji}}</text>
+          <text class="weather-trend-text">{{weatherTrend}}</text>
+        </view>
+        <view class="primary-card card-3d gradient-card shadow-lift" bindtap="goToRecipe" data-id="{{recommendation.primary.recipeId}}">
+          <view class="card-pattern"></view>
+          <!-- 盘子装饰 -->
+          <view class="deco-plate-icon">
+            <text>🍽️</text>
+          </view>
+          <view class="card-content">
+            <view class="card-header">
+              <view class="primary-badge">主推</view>
+              <view class="card-like">
+                <text>♡</text>
+              </view>
+            </view>
+            <view class="primary-name">{{recommendation.primary.name}}</view>
+            <view class="primary-tags">
+              <view class="tag-item">
+                <text class="tag-icon">⏱</text>
+                <text class="tag-text">{{recommendation.primary.totalMinutes}} 分钟</text>
+              </view>
+              <view class="tag-item">
+                <text class="tag-icon">🔥</text>
+                <text class="tag-text">{{recommendation.primary.difficultyText}}</text>
+              </view>
+              <view class="tag-item">
+                <text class="tag-icon">🍳</text>
+                <text class="tag-text">{{recommendation.primary.mainTool}}</text>
+              </view>
+              <view class="tag-item">
+                <text class="tag-icon">📦</text>
+                <text class="tag-text">{{recommendation.primary.matchedCount}}/{{recommendation.primary.totalCount}} 食材</text>
+              </view>
+            </view>
+            <view class="coverage-bar-wrap">
+              <view class="coverage-bar-bg">
+                <view class="coverage-bar-fill" style="width: {{recommendation.primary.coverage * 100}}%"></view>
+              </view>
+              <text class="coverage-bar-text">{{recommendation.primary.matchedCount}}/{{recommendation.primary.totalCount}} 食材已备齐</text>
+            </view>
+            <view class="primary-reason">
+              <text class="reason-icon">💡</text>
+              <text class="reason-text">{{recommendation.primary.reason}}</text>
+            </view>
+            <view class="weather-chip" wx:if="{{recommendation.primary.weatherReason}}">
+              <text class="weather-chip-icon">{{weatherEmoji}}</text>
+              <text class="weather-chip-text">{{recommendation.primary.weatherReason}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 备选卡片 -->
+      <view class="section" wx:if="{{recommendation.alternatives.length > 0}}">
+        <view class="section-header">
+          <view class="section-title gradient-text">备选方案</view>
+          <view class="section-tip">更多选择</view>
+        </view>
+        <view class="alt-row">
+          <view
+            class="alt-card gradient-card shimmer-effect"
+            wx:for="{{recommendation.alternatives}}"
+            wx:key="recipeId"
+            bindtap="goToRecipe"
+            data-id="{{item.recipeId}}"
+          >
+            <view class="alt-header">
+              <text class="alt-num">{{index + 1}}</text>
+            </view>
+            <view class="altname">{{item.name}}</view>
+            <view class="alt-meta">
+              <text class="alt-time">{{item.totalMinutes}}分钟</text>
+              <text class="alt-dot">·</text>
+              <text class="alt-difficulty">{{item.difficultyText}}</text>
+            </view>
+            <view class="alt-reason">{{item.reason}}</view>
+            <view class="alt-missing" wx:if="{{item.missingIngredients.length > 0}}">
+              <text>缺：{{item.missingIngredients.join('、')}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <!-- 空结果提示 -->
+    <view class="empty-tip" wx:if="{{showEmptyTip}}">
+      <view class="empty-icon-wrap pulse-ring">
+        <text class="empty-icon">🥣</text>
+      </view>
+      <view class="empty-text gradient-text">{{emptyTipText}}</view>
+      <view class="empty-sub">试试调整条件或添加更多食材</view>
+      <view class="empty-actions">
+        <button class="btn-sm" bindtap="goToFridge">去添加食材</button>
+      </view>
+    </view>
+
+    <!-- 转盘入口 -->
+    <view class="wheel-section">
+      <view class="wheel-card gradient-card shimmer-effect {{isGuest ? 'wheel-card-locked' : ''}}" bindtap="goToWheel">
+        <view class="wheel-left">
+          <view class="wheel-icon glow-breathe">
+            <text class="icon-wheel">{{isGuest ? '🔒' : '🎡'}}</text>
+          </view>
+          <view class="wheel-info">
+            <view class="wheel-title gradient-text">转盘选菜</view>
+            <view class="wheel-sub">{{isGuest ? '登录后让命运决定' : '选择困难？让命运决定'}}</view>
+          </view>
+        </view>
+        <view class="wheel-right">
+          <text class="wheel-arrow">›</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部装饰 -->
+    <view class="footer-decoration">
+      <view class="deco-leaf-icon"></view>
+      <view class="deco-line"></view>
+      <text class="deco-text gradient-text">好好吃饭</text>
+      <view class="deco-line"></view>
+      <view class="deco-leaf-icon"></view>
+    </view>
+
+    <view class="bottom-safe"></view>
+
+    <!-- 开发工具入口（仅开发调试用） -->
+    <view class="dev-entry" bindtap="goToDevTools">
+      <text class="dev-entry-text">⚙️</text>
+    </view>
+  </scroll-view>
+
+  <!-- 城市选择弹窗 -->
+  <view class="city-mask" wx:if="{{cityPickerOpen}}" bindtap="onCloseCityPicker"></view>
+  <view class="city-sheet" wx:if="{{cityPickerOpen}}">
+    <view class="city-sheet-header">
+      <text class="city-sheet-title">选择城市</text>
+      <text class="city-sheet-close" bindtap="onCloseCityPicker">✕</text>
+    </view>
+    <view class="city-sheet-tip">点选后保存，下次打开默认显示该城市天气</view>
+    <scroll-view class="city-scroll" scroll-y="true" scroll-top="{{cityScrollTop || 0}}" scroll-into-view="{{cityScrollIntoView || ''}}">
+      <block wx:for="{{cityTreeArr}}" wx:for-item="province" wx:key="provinceName">
+        <view
+          class="province-row {{province.isOpen ? 'province-row-open' : ''}}"
+          data-province="{{province.provinceName}}"
+          bindtap="onToggleProvince"
+          hover-class="province-row-hover"
+          hover-stay-time="50"
+        >
+          <text class="province-arrow">{{province.isOpen ? '▾' : '▸'}}</text>
+          <text class="province-name">{{province.provinceName}}</text>
+        </view>
+        <view class="city-grid" wx:if="{{province.isOpen}}">
+          <view
+            id="city-chip-{{item.key}}"
+            class="city-chip {{weatherCity === item.key ? 'city-chip-active' : ''}}"
+            wx:for="{{province.cities}}"
+            wx:for-item="item"
+            wx:key="key"
+            data-city="{{item.key}}"
+            data-province="{{province.provinceName}}"
+            bindtap="onPickCity"
+            hover-class="city-chip-hover"
+            hover-stay-time="50"
+          >{{item.label}}</view>
+        </view>
+      </block>
+    </scroll-view>
+    <view class="city-sheet-foot" bindtap="onClearManualCity">恢复定位</view>
+  </view>
+</view>

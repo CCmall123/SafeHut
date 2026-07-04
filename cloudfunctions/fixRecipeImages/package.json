@@ -1,0 +1,9 @@
+{
+  "name": "fixRecipeImages",
+  "version": "1.0.0",
+  "description": "修复 recipes 集合的 imageUrl 字段，使用云存储 fileID",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

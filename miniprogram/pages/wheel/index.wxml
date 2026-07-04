@@ -1,0 +1,177 @@
+<!-- 转盘页 - 薄荷绿中国风 -->
+<view class="page">
+  <!-- 状态栏占位 -->
+  <view class="status-bar"></view>
+
+  <!-- 顶部竹节装饰 -->
+  <view class="top-bar">
+    <view class="bamboo-node"></view>
+    <view class="bamboo-segment"></view>
+    <view class="bamboo-node"></view>
+    <view class="bamboo-segment"></view>
+    <view class="bamboo-node"></view>
+  </view>
+
+  <!-- 导航栏 -->
+  <view class="navbar">
+    <view class="nav-left" bindtap="goBack">
+      <view class="back-btn">
+        <text class="back-arrow">‹</text>
+        <text class="back-icon">☘</text>
+      </view>
+    </view>
+    <view class="nav-title-wrap">
+      <view class="nav-title gradient-text">转盘选菜</view>
+    </view>
+    <view class="nav-right" bindtap="openPicker">
+      <view class="edit-btn">
+        <text class="edit-icon">✎</text>
+        <text class="edit-label">换菜</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 主内容 -->
+  <view class="content">
+    <!-- 标题区 -->
+    <view class="header">
+      <view class="header-decoration left">☘</view>
+      <view class="header-text">
+        <view class="header-title gradient-text">今天吃什么</view>
+        <view class="header-sub">让命运决定 · 一箸知味</view>
+      </view>
+      <view class="header-decoration right">☘</view>
+    </view>
+
+    <!-- 转盘区域 -->
+    <view class="wheel-wrapper">
+      <!-- 外圈装饰 -->
+      <view class="wheel-outer-ring"></view>
+
+      <!-- 转盘容器 -->
+      <view class="wheel-container">
+        <!-- 指针（固定在顶部） -->
+        <view class="pointer">
+          <view class="pointer-inner"></view>
+          <view class="pointer-shine"></view>
+        </view>
+
+        <!-- 转盘主体（旋转） -->
+        <view
+          class="wheel {{isSpinning ? 'spinning' : ''}}"
+          style="transform: rotate({{wheelRotation}}deg); transition: transform {{isSpinning ? spinDuration : 0}}s cubic-bezier(0.17, 0.67, 0.12, 0.99);"
+          bindtap="startSpin"
+        >
+          <!-- 扇区背景 -->
+          <view class="wheel-bg" style="{{wheelGradientStyle}}"></view>
+
+          <!-- 分割线 -->
+          <view class="wheel-lines" style="{{wheelLinesStyle}}"></view>
+
+          <!-- 文字标签（跟随转盘旋转） -->
+          <view
+            wx:for="{{segments}}"
+            wx:key="index"
+            class="segment-label"
+            style="left: {{item.textX}}px; top: {{item.textY}}px; transform: translate(-50%, -50%);"
+          >
+            {{item.name}}
+          </view>
+
+          <!-- 转盘中心 -->
+          <view class="wheel-center">
+            <view class="wheel-center-inner">
+              <text class="center-text">开</text>
+              <text class="center-text">转</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 装饰叶子 -->
+      <view class="deco-leaf leaf-1">🍃</view>
+      <view class="deco-leaf leaf-2">☘</view>
+    </view>
+
+    <!-- 结果卡片 -->
+    <view class="result" wx:if="{{result}}">
+      <view class="result-card" bindtap="goToRecipe">
+        <view class="result-glow"></view>
+        <view class="result-inner">
+          <view class="result-label">今日幸运菜</view>
+          <view class="result-name">{{result.name}}</view>
+          <view class="result-tags">
+            <view class="tag mint">
+              <text>⏱ {{result.totalMinutes}} 分钟</text>
+            </view>
+            <view class="tag gold">
+              <text>🔥 {{result.difficultyText}}</text>
+            </view>
+          </view>
+          <view class="result-divider"></view>
+          <view class="result-action">点击查看菜谱 ›</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 提示 -->
+    <view class="hint" wx:if="{{!result && !isSpinning}}">
+      <view class="hint-inner">
+        <text class="hint-icon">🎲</text>
+        <text class="hint-text">点击转盘开始抽取</text>
+      </view>
+    </view>
+
+    <!-- 旋转中提示 -->
+    <view class="hint spinning-hint" wx:if="{{isSpinning}}">
+      <text class="spinning-icon">⚡</text>
+      <text>命运抉择中...</text>
+    </view>
+  </view>
+
+  <!-- 底部装饰 -->
+  <view class="footer-decoration">
+    <view class="deco-line"></view>
+    <text class="deco-text">· 食安小栈 ·</text>
+    <view class="deco-line"></view>
+  </view>
+
+  <!-- 换菜弹窗 -->
+  <view class="picker-mask" wx:if="{{showPicker}}" bindtap="closePicker">
+    <view class="picker-panel" catchtap="noop">
+      <view class="picker-header">
+        <view class="picker-title">选择转盘菜品</view>
+        <view class="picker-sub">最多选8道（已选 {{selectedIndices.length}} 道）</view>
+      </view>
+      <view class="meal-type-tabs">
+        <view
+          class="meal-tab {{currentPickerMealType === item.key ? 'active' : ''}}"
+          wx:for="{{mealTypes}}"
+          wx:key="key"
+          data-meal-type="{{item.key}}"
+          bindtap="switchPickerMealType"
+        >{{item.label}}</view>
+      </view>
+      <view class="picker-list">
+        <view class="picker-grid">
+          <view
+            class="picker-item {{selectedSet[index] ? 'selected' : ''}}"
+            wx:for="{{selectableList}}"
+            wx:key="_id"
+            data-index="{{index}}"
+            bindtap="toggleItem"
+          >
+            <view class="picker-item-inner">
+              <text class="picker-item-name">{{item.name}}</text>
+              <view class="picker-check" wx:if="{{selectedSet[index]}}">✓</view>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view class="picker-footer">
+        <view class="picker-btn cancel" bindtap="closePicker">取消</view>
+        <view class="picker-btn confirm" bindtap="confirmPicker">确认更换</view>
+      </view>
+    </view>
+  </view>
+</view>

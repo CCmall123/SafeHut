@@ -1,0 +1,452 @@
+<!-- 引导页 - 薄荷绿中式美学 -->
+<view class="page">
+  <!-- 状态栏 -->
+  <view class="status-bar"></view>
+
+  <!-- 顶部竹节装饰 -->
+  <view class="top-bar">
+    <view class="bamboo-node"></view>
+    <view class="bamboo-segment"></view>
+    <view class="bamboo-node"></view>
+    <view class="bamboo-segment"></view>
+    <view class="bamboo-node"></view>
+  </view>
+
+  <!-- 编辑模式导航栏 -->
+  <view class="edit-navbar" wx:if="{{isEditMode}}">
+    <view class="edit-nav-back" bindtap="goBack">
+      <text class="edit-back-icon">‹</text>
+    </view>
+    <view class="edit-nav-title">编辑档案</view>
+    <view class="edit-nav-placeholder"></view>
+  </view>
+
+  <!-- 欢迎页 -->
+  <view class="welcome-page" wx:if="{{currentStep === 0}}">
+    <!-- 顶部回纹线 -->
+    <view class="fret-line fret-top"></view>
+    
+    <!-- 祥云装饰 -->
+    <text class="cloud cloud-tl">☁</text>
+    <text class="cloud cloud-tr">☁</text>
+    <text class="cloud cloud-br">☁</text>
+    
+    <!-- 品牌区域 -->
+    <view class="brand-section">
+      <view class="logo-wrapper">
+        <view class="logo-outer-ring"></view>
+        <view class="logo-inner-ring"></view>
+        <view class="logo-bg">
+          <view class="logo-icon-house">
+            <view class="house-roof"></view>
+            <view class="house-body"></view>
+          </view>
+        </view>
+      </view>
+      <text class="brand-name">食安小栈</text>
+      <text class="brand-slogan">一 箸 知 味 · 安 享 家 厨</text>
+    </view>
+
+    <!-- 诗句卡片 -->
+    <view class="poem-wrapper">
+      <view class="poem-top-bar"></view>
+      <text class="poem-corner corner-left">「</text>
+      <text class="poem-corner corner-right">」</text>
+      <view class="poem-text">
+        <text class="poem-line line-large">人间烟火气</text>
+        <text class="poem-line line-large">最抚凡人心</text>
+        <text class="poem-line line-small">好好吃饭</text>
+        <text class="poem-line line-small">便是人间好时节</text>
+      </view>
+      <view class="plum-row">
+        <text class="plum-flower">✿</text>
+        <text class="plum-flower">✿</text>
+        <text class="plum-flower">✿</text>
+      </view>
+    </view>
+
+    <!-- 按钮区域 -->
+    <view class="welcome-btn-area">
+      <button class="wx-login-btn" bindtap="onWxLoginTap">
+        微信一键登录
+      </button>
+      <button class="start-btn" bindtap="onSkipTap" wx:if="{{!isLoginMode}}">先看看再说</button>
+    </view>
+    
+    <!-- 底部回纹线 -->
+    <view class="fret-line fret-bottom"></view>
+  </view>
+
+  <!-- 步骤1：健康目标 -->
+  <view class="step-page" wx:if="{{currentStep === 1}}">
+    <!-- 顶部回纹线 -->
+    <view class="fret-line fret-top"></view>
+
+    <text class="plum-deco plum-tl">✿</text>
+    <text class="plum-deco plum-br">❀</text>
+
+    <view class="step-nav">
+      <view class="step-pill">
+        <view class="step-circle {{currentStep >= 1 ? (currentStep > 1 ? 'done' : 'active') : ''}}"><text>壹</text></view>
+        <view class="step-connector {{currentStep > 1 ? 'active' : ''}}"></view>
+        <view class="step-circle {{currentStep >= 2 ? (currentStep > 2 ? 'done' : 'active') : ''}}"><text>贰</text></view>
+        <view class="step-connector {{currentStep > 2 ? 'active' : ''}}"></view>
+        <view class="step-circle {{currentStep >= 3 ? (currentStep > 3 ? 'done' : 'active') : ''}}"><text>叁</text></view>
+        <view class="step-connector {{currentStep > 3 ? 'active' : ''}}"></view>
+        <view class="step-circle {{currentStep >= 4 ? (currentStep > 4 ? 'done' : 'active') : ''}}"><text>肆</text></view>
+        <view class="step-connector {{currentStep > 4 ? 'active' : ''}}"></view>
+        <view class="step-circle {{currentStep >= 5 ? (currentStep > 5 ? 'done' : 'active') : ''}}"><text>伍</text></view>
+        <view class="step-connector {{currentStep > 5 ? 'active' : ''}}"></view>
+        <view class="step-circle {{currentStep >= 6 ? 'done' : ''}}"><text>陆</text></view>
+      </view>
+    </view>
+
+    <view class="step-content">
+      <view class="step-header">
+        <text class="step-numeral-bg">壹</text>
+        <text class="step-title">选择健康目标</text>
+        <text class="step-desc">可多选</text>
+      </view>
+
+      <view class="option-section">
+        <view class="option-grid">
+          <view
+            class="option-item {{form.healthGoal[index] ? 'selected' : ''}}"
+            wx:for="{{healthOptions}}"
+            wx:key="*this"
+            bindtap="toggleHealth"
+            data-idx="{{index}}"
+          >
+            <view class="multi-check">{{form.healthGoal[index] ? '✓' : ''}}</view>
+            <text class="option-icon">{{healthIcons[index]}}</text>
+            <text class="option-name">{{item}}</text>
+            <text class="option-desc">{{healthDescs[index]}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="bottom-bar">
+      <button class="action-btn" bindtap="nextStep">下一步</button>
+    </view>
+  </view>
+
+  <!-- 步骤3：厨具 -->
+  <view class="step-page" wx:if="{{currentStep === 3}}">
+    <!-- 顶部回纹线 -->
+    <view class="fret-line fret-top"></view>
+
+    <text class="plum-deco plum-tl">✿</text>
+    <text class="plum-deco plum-br">❀</text>
+
+    <view class="step-nav">
+      <view class="step-pill">
+        <view class="step-circle {{currentStep >= 1 ? (currentStep > 1 ? 'done' : 'active') : ''}}"><text>壹</text></view>
+        <view class="step-connector {{currentStep > 1 ? 'active' : ''}}"></view>
+        <view class="step-circle {{currentStep >= 2 ? (currentStep > 2 ? 'done' : 'active') : ''}}"><text>贰</text></view>
+        <view class="step-connector {{currentStep > 2 ? 'active' : ''}}"></view>
+        <view class="step-circle {{currentStep >= 3 ? (currentStep > 3 ? 'done' : 'active') : ''}}"><text>叁</text></view>
+        <view class="step-connector {{currentStep > 3 ? 'active' : ''}}"></view>
+        <view class="step-circle {{currentStep >= 4 ? (currentStep > 4 ? 'done' : 'active') : ''}}"><text>肆</text></view>
+        <view class="step-connector {{currentStep > 4 ? 'active' : ''}}"></view>
+        <view class="step-circle {{currentStep >= 5 ? (currentStep > 5 ? 'done' : 'active') : ''}}"><text>伍</text></view>
+        <view class="step-connector {{currentStep > 5 ? 'active' : ''}}"></view>
+        <view class="step-circle {{currentStep >= 6 ? 'done' : ''}}"><text>陆</text></view>
+      </view>
+    </view>
+
+    <view class="step-content">
+      <view class="step-header">
+        <text class="step-numeral-bg">叁</text>
+        <text class="step-title">选择厨具</text>
+        <text class="step-desc">可多选</text>
+      </view>
+
+      <view class="option-section">
+        <view class="option-grid">
+          <view
+            class="option-item {{form.tools[index] ? 'selected' : ''}}"
+            wx:for="{{toolOptions}}"
+            wx:key="*this"
+            bindtap="toggleTool"
+            data-idx="{{index}}"
+          >
+            <view class="multi-check">{{form.tools[index] ? '✓' : ''}}</view>
+            <text class="option-icon">{{toolIcons[index]}}</text>
+            <text class="option-name">{{item}}</text>
+            <text class="option-desc">{{toolDescs[index]}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="bottom-bar">
+      <view class="btn-row">
+        <button class="btn-back" bindtap="prevStep">上一步</button>
+        <button class="action-btn" bindtap="nextStep">下一步</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 步骤2：忌口 -->
+  <view class="step-page" wx:if="{{currentStep === 2}}">
+    <!-- 顶部回纹线 -->
+    <view class="fret-line fret-top"></view>
+
+    <text class="plum-deco plum-tl">✿</text>
+    <text class="plum-deco plum-br">❀</text>
+
+    <view class="step-nav">
+      <view class="step-pill">
+        <view class="step-circle {{currentStep >= 1 ? (currentStep > 1 ? 'done' : 'active') : ''}}"><text>壹</text></view>
+        <view class="step-connector {{currentStep > 1 ? 'active' : ''}}"></view>
+        <view class="step-circle {{currentStep >= 2 ? (currentStep > 2 ? 'done' : 'active') : ''}}"><text>贰</text></view>
+        <view class="step-connector {{currentStep > 2 ? 'active' : ''}}"></view>
+        <view class="step-circle {{currentStep >= 3 ? (currentStep > 3 ? 'done' : 'active') : ''}}"><text>叁</text></view>
+        <view class="step-connector {{currentStep > 3 ? 'active' : ''}}"></view>
+        <view class="step-circle {{currentStep >= 4 ? (currentStep > 4 ? 'done' : 'active') : ''}}"><text>肆</text></view>
+        <view class="step-connector {{currentStep > 4 ? 'active' : ''}}"></view>
+        <view class="step-circle {{currentStep >= 5 ? (currentStep > 5 ? 'done' : 'active') : ''}}"><text>伍</text></view>
+        <view class="step-connector {{currentStep > 5 ? 'active' : ''}}"></view>
+        <view class="step-circle {{currentStep >= 6 ? 'done' : ''}}"><text>陆</text></view>
+      </view>
+    </view>
+
+    <view class="step-content">
+      <view class="step-header">
+        <text class="step-numeral-bg">贰</text>
+        <text class="step-title">设置忌口</text>
+        <text class="step-desc">选择不能吃的</text>
+      </view>
+
+      <view class="option-section">
+        <view class="option-grid">
+          <view
+            class="option-item {{form.allergy[index] ? 'selected' : ''}}"
+            wx:for="{{allergyOptions}}"
+            wx:key="*this"
+            bindtap="toggleAllergy"
+            data-idx="{{index}}"
+          >
+            <view class="multi-check">{{form.allergy[index] ? '✓' : ''}}</view>
+            <text class="option-icon">{{allergyIcons[index]}}</text>
+            <text class="option-name">{{item}}</text>
+            <text class="option-desc">{{allergyDescs[index]}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="bottom-bar">
+      <view class="btn-row">
+        <button class="btn-back" bindtap="prevStep">上一步</button>
+        <button class="action-btn" bindtap="nextStep">下一步</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 步骤4：口味偏好 -->
+  <view class="step-page" wx:if="{{currentStep === 4}}">
+    <!-- 顶部回纹线 -->
+    <view class="fret-line fret-top"></view>
+
+    <text class="plum-deco plum-tl">✿</text>
+    <text class="plum-deco plum-br">❀</text>
+
+    <view class="step-nav">
+      <view class="step-pill">
+        <view class="step-circle {{currentStep >= 1 ? (currentStep > 1 ? 'done' : 'active') : ''}}"><text>壹</text></view>
+        <view class="step-connector {{currentStep > 1 ? 'active' : ''}}"></view>
+        <view class="step-circle {{currentStep >= 2 ? (currentStep > 2 ? 'done' : 'active') : ''}}"><text>贰</text></view>
+        <view class="step-connector {{currentStep > 2 ? 'active' : ''}}"></view>
+        <view class="step-circle {{currentStep >= 3 ? (currentStep > 3 ? 'done' : 'active') : ''}}"><text>叁</text></view>
+        <view class="step-connector {{currentStep > 3 ? 'active' : ''}}"></view>
+        <view class="step-circle {{currentStep >= 4 ? (currentStep > 4 ? 'done' : 'active') : ''}}"><text>肆</text></view>
+        <view class="step-connector {{currentStep > 4 ? 'active' : ''}}"></view>
+        <view class="step-circle {{currentStep >= 5 ? (currentStep > 5 ? 'done' : 'active') : ''}}"><text>伍</text></view>
+        <view class="step-connector {{currentStep > 5 ? 'active' : ''}}"></view>
+        <view class="step-circle {{currentStep >= 6 ? 'done' : ''}}"><text>陆</text></view>
+      </view>
+    </view>
+
+    <view class="step-content">
+      <view class="step-header">
+        <text class="step-numeral-bg">肆</text>
+        <text class="step-title">口味偏好</text>
+        <text class="step-desc">可多选</text>
+      </view>
+
+      <view class="option-section">
+        <view class="option-grid">
+          <view
+            class="option-item {{form.taste[index] ? 'selected' : ''}}"
+            wx:for="{{tasteOptions}}"
+            wx:key="*this"
+            bindtap="toggleTaste"
+            data-idx="{{index}}"
+          >
+            <view class="multi-check">{{form.taste[index] ? '✓' : ''}}</view>
+            <text class="option-icon">{{tasteIcons[index]}}</text>
+            <text class="option-name">{{item}}</text>
+            <text class="option-desc">{{tasteDescs[index]}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="bottom-bar">
+      <view class="btn-row">
+        <button class="btn-back" bindtap="prevStep">上一步</button>
+        <button class="action-btn" bindtap="nextStep">下一步</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 步骤5：烹饪时间 -->
+  <view class="step-page" wx:if="{{currentStep === 5}}">
+    <!-- 顶部回纹线 -->
+    <view class="fret-line fret-top"></view>
+
+    <text class="plum-deco plum-tl">✿</text>
+    <text class="plum-deco plum-br">❀</text>
+
+    <view class="step-nav">
+      <view class="step-pill">
+        <view class="step-circle {{currentStep >= 1 ? (currentStep > 1 ? 'done' : 'active') : ''}}"><text>壹</text></view>
+        <view class="step-connector {{currentStep > 1 ? 'active' : ''}}"></view>
+        <view class="step-circle {{currentStep >= 2 ? (currentStep > 2 ? 'done' : 'active') : ''}}"><text>贰</text></view>
+        <view class="step-connector {{currentStep > 2 ? 'active' : ''}}"></view>
+        <view class="step-circle {{currentStep >= 3 ? (currentStep > 3 ? 'done' : 'active') : ''}}"><text>叁</text></view>
+        <view class="step-connector {{currentStep > 3 ? 'active' : ''}}"></view>
+        <view class="step-circle {{currentStep >= 4 ? (currentStep > 4 ? 'done' : 'active') : ''}}"><text>肆</text></view>
+        <view class="step-connector {{currentStep > 4 ? 'active' : ''}}"></view>
+        <view class="step-circle {{currentStep >= 5 ? (currentStep > 5 ? 'done' : 'active') : ''}}"><text>伍</text></view>
+        <view class="step-connector {{currentStep > 5 ? 'active' : ''}}"></view>
+        <view class="step-circle {{currentStep >= 6 ? 'done' : ''}}"><text>陆</text></view>
+      </view>
+    </view>
+
+    <view class="step-content">
+      <view class="step-header">
+        <text class="step-numeral-bg">伍</text>
+        <text class="step-title">烹饪时间</text>
+        <text class="step-desc">单选</text>
+      </view>
+
+      <view class="option-section">
+        <view class="option-grid">
+          <view
+            class="option-item {{form.maxCookMinutes === index ? 'selected' : ''}}"
+            wx:for="{{timeOptions}}"
+            wx:key="*this"
+            bindtap="selectTime"
+            data-idx="{{index}}"
+          >
+            <view class="multi-check">{{form.maxCookMinutes === index ? '✓' : ''}}</view>
+            <text class="option-icon">{{timeIcons[index]}}</text>
+            <text class="option-name">{{item}}</text>
+            <text class="option-desc">{{timeDescs[index]}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="bottom-bar">
+      <view class="btn-row">
+        <button class="btn-back" bindtap="prevStep">上一步</button>
+        <button class="action-btn" bindtap="complete">完成</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 步骤6：完成 -->
+  <view class="step-page" wx:if="{{currentStep === 6}}">
+    <!-- 顶部回纹线 -->
+    <view class="fret-line fret-top"></view>
+
+    <text class="plum-deco plum-tl">✿</text>
+    <text class="plum-deco plum-br">❀</text>
+
+    <view class="step-nav">
+      <view class="step-pill">
+        <view class="step-circle done"><text>壹</text></view>
+        <view class="step-connector active"></view>
+        <view class="step-circle done"><text>贰</text></view>
+        <view class="step-connector active"></view>
+        <view class="step-circle done"><text>叁</text></view>
+        <view class="step-connector active"></view>
+        <view class="step-circle done"><text>肆</text></view>
+        <view class="step-connector active"></view>
+        <view class="step-circle done"><text>伍</text></view>
+        <view class="step-connector active"></view>
+        <view class="step-circle done"><text>陆</text></view>
+      </view>
+    </view>
+
+    <view class="step-content">
+      <view class="complete-page">
+        <view class="logo-wrapper">
+          <view class="logo-ring ring-1"></view>
+          <view class="logo-ring ring-2"></view>
+          <view class="logo-ring ring-3"></view>
+          <view class="logo-bg logo-done">
+            <text class="done-icon">✓</text>
+          </view>
+        </view>
+        <text class="brand-name done-title">设置完成</text>
+        <text class="brand-slogan">开始探索美食之旅</text>
+      </view>
+    </view>
+
+    <view class="bottom-bar">
+      <button class="action-btn" bindtap="goHome">开始使用</button>
+    </view>
+  </view>
+
+  <!-- 微信登录弹窗 -->
+  <view class="login-sheet {{showLoginSheet ? 'show' : ''}}" catchtap="cancelLoginSheet">
+    <view class="login-panel" catchtap="noop">
+      <view class="login-handle"></view>
+      <view class="login-title">微信登录</view>
+      <view class="login-subtitle">同意后使用当前微信作为本小程序账号</view>
+
+      <!-- 头像预览 + 选择 -->
+      <view class="login-avatar-row">
+        <view class="login-avatar-preview">
+          <image
+            wx:if="{{loginAvatarUrl}}"
+            src="{{loginAvatarUrl}}"
+            mode="aspectFill"
+            class="login-avatar-img"
+          ></image>
+          <text wx:else class="login-avatar-placeholder">🏠</text>
+        </view>
+        <button
+          class="login-choose-btn"
+          open-type="chooseAvatar"
+          bindchooseavatar="onLoginChooseAvatar"
+        >选择微信头像</button>
+      </view>
+
+      <!-- 昵称 -->
+      <view class="login-field">
+        <text class="login-label">昵称</text>
+        <input
+          class="login-input"
+          type="nickname"
+          placeholder="点击获取微信昵称"
+          value="{{loginNickname}}"
+          maxlength="20"
+          bindinput="onLoginNicknameInput"
+          bindblur="onLoginNicknameInput"
+        ></input>
+      </view>
+
+      <!-- 操作按钮 -->
+      <view class="login-actions">
+        <button class="login-confirm-btn" bindtap="confirmLogin">确认登录</button>
+        <button class="login-cancel-btn" bindtap="cancelLoginSheet">取消</button>
+      </view>
+    </view>
+  </view>
+</view>

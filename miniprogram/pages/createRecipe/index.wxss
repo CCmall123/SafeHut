@@ -1,0 +1,546 @@
+/* ===== 基础 ===== */
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: #f5f1e8;
+  color: #2c3e2d;
+}
+
+.navbar {
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  border-bottom: 1rpx solid rgba(91, 168, 143, 0.18);
+  background: #f5f1e8;
+}
+
+.nav-content {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 0 24rpx;
+}
+
+.back-btn {
+  width: 64rpx;
+  height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.back-arrow {
+  font-size: 56rpx;
+  color: #2c5e51;
+  line-height: 1;
+}
+
+.nav-title {
+  flex: 1;
+  text-align: center;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #2c5e51;
+  margin-right: -64rpx;
+}
+
+.nav-spacer {
+  width: 64rpx;
+}
+
+.content {
+  flex: 1;
+  padding: 24rpx 28rpx 32rpx;
+  box-sizing: border-box;
+}
+
+/* ===== 顶部提示卡 ===== */
+.hint-card {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 24rpx;
+  margin-bottom: 24rpx;
+  background: rgba(91, 168, 143, 0.1);
+  border: 1rpx solid rgba(91, 168, 143, 0.25);
+  border-radius: 16rpx;
+}
+
+.hint-icon {
+  font-size: 44rpx;
+  margin-right: 16rpx;
+}
+
+.hint-text { flex: 1; }
+
+.hint-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #2c5e51;
+}
+
+.hint-sub {
+  font-size: 22rpx;
+  color: #4a6b5d;
+  margin-top: 4rpx;
+}
+
+.err-tip {
+  font-size: 24rpx;
+  color: #c14a3c;
+  background: rgba(193, 74, 60, 0.08);
+  padding: 16rpx 24rpx;
+  border-radius: 12rpx;
+  margin-bottom: 20rpx;
+}
+
+/* ===== 通用区块 ===== */
+.section {
+  margin-bottom: 28rpx;
+  background: rgba(255, 255, 255, 0.55);
+  padding: 24rpx 24rpx 26rpx;
+  border-radius: 20rpx;
+  border: 1rpx solid rgba(91, 168, 143, 0.12);
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #2c5e51;
+  margin-bottom: 18rpx;
+}
+
+.section-icon {
+  font-size: 28rpx;
+  margin-right: 10rpx;
+}
+
+.section-required {
+  color: #c14a3c;
+  margin-left: 4rpx;
+}
+
+/* ===== 食材输入 ===== */
+.ing-input-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.ing-input {
+  flex: 1;
+  height: 72rpx;
+  padding: 0 20rpx;
+  background: #fff;
+  border: 1rpx solid rgba(91, 168, 143, 0.25);
+  border-radius: 12rpx;
+  font-size: 26rpx;
+  color: #2c3e2d;
+}
+
+.ing-add-btn {
+  height: 72rpx;
+  padding: 0 28rpx;
+  background: #5ba88f;
+  color: #fff;
+  border-radius: 12rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+.ing-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 16rpx;
+}
+
+.ing-chip {
+  display: flex;
+  align-items: center;
+  background: rgba(91, 168, 143, 0.12);
+  border: 1rpx solid rgba(91, 168, 143, 0.35);
+  color: #2c5e51;
+  padding: 8rpx 16rpx;
+  border-radius: 999rpx;
+  font-size: 24rpx;
+}
+
+.ing-chip-allergy {
+  background: rgba(193, 74, 60, 0.1);
+  border-color: rgba(193, 74, 60, 0.35);
+  color: #8a3526;
+}
+
+.ing-chip-text {
+  max-width: 480rpx;
+}
+
+.ing-chip-x {
+  margin-left: 12rpx;
+  color: #888;
+  font-size: 28rpx;
+  line-height: 1;
+}
+
+.empty-tip {
+  font-size: 22rpx;
+  color: #8a9a8e;
+  margin-top: 14rpx;
+  text-align: center;
+}
+
+/* ===== 数字行 ===== */
+.field-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 18rpx;
+}
+
+.field-label {
+  width: 120rpx;
+  font-size: 26rpx;
+  color: #2c5e51;
+}
+
+.field-num {
+  flex: 1;
+  height: 72rpx;
+  padding: 0 20rpx;
+  background: #fff;
+  border: 1rpx solid rgba(91, 168, 143, 0.25);
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  color: #2c3e2d;
+}
+
+/* ===== Chip 横排 ===== */
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+}
+
+.chip-row-inline { margin-top: 0; }
+
+.chip {
+  padding: 14rpx 28rpx;
+  background: #fff;
+  border: 1rpx solid rgba(91, 168, 143, 0.3);
+  color: #2c5e51;
+  border-radius: 999rpx;
+  font-size: 26rpx;
+}
+
+.chip-active {
+  background: #5ba88f;
+  color: #fff;
+  border-color: #5ba88f;
+}
+
+.chip-mini {
+  padding: 10rpx 22rpx;
+  background: #fff;
+  border: 1rpx solid rgba(91, 168, 143, 0.3);
+  color: #2c5e51;
+  border-radius: 999rpx;
+  font-size: 24rpx;
+}
+
+/* ===== 底部固定按钮 ===== */
+.bottom-bar {
+  display: flex;
+  gap: 20rpx;
+  padding: 24rpx 28rpx calc(24rpx + env(safe-area-inset-bottom));
+  background: rgba(245, 241, 232, 0.95);
+  border-top: 1rpx solid rgba(91, 168, 143, 0.18);
+}
+
+.bottom-btn {
+  flex: 1;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16rpx;
+  font-size: 30rpx;
+  font-weight: 700;
+}
+
+.bottom-btn.primary {
+  background: #5ba88f;
+  color: #fff;
+}
+
+.bottom-btn.primary.disabled {
+  background: #a9c8bd;
+  color: #fff;
+}
+
+.bottom-btn.secondary {
+  background: #fff;
+  color: #2c5e51;
+  border: 1rpx solid rgba(91, 168, 143, 0.35);
+  flex: 0 0 30%;
+}
+
+.btn-hover {
+  opacity: 0.78;
+}
+
+/* ===== 生成态遮罩 ===== */
+.generating-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+}
+
+.generating-card {
+  background: #fff;
+  padding: 40rpx 56rpx;
+  border-radius: 20rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.generating-spinner {
+  width: 56rpx;
+  height: 56rpx;
+  border: 6rpx solid rgba(91, 168, 143, 0.2);
+  border-top-color: #5ba88f;
+  border-radius: 50%;
+  animation: cr-spin 0.9s linear infinite;
+}
+
+@keyframes cr-spin {
+  to { transform: rotate(360deg); }
+}
+
+.generating-text {
+  font-size: 26rpx;
+  color: #2c5e51;
+}
+
+/* ===== 预览态 ===== */
+.preview-edit-card {
+  background: rgba(91, 168, 143, 0.08);
+  padding: 24rpx;
+  border-radius: 20rpx;
+  margin-bottom: 24rpx;
+  border: 1rpx solid rgba(91, 168, 143, 0.2);
+}
+
+.pe-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 14rpx;
+}
+
+.pe-row:last-child { margin-bottom: 0; }
+
+.pe-label {
+  width: 120rpx;
+  font-size: 26rpx;
+  color: #2c5e51;
+  font-weight: 600;
+}
+
+.pe-input {
+  flex: 1;
+  height: 72rpx;
+  padding: 0 20rpx;
+  background: #fff;
+  border: 1rpx solid rgba(91, 168, 143, 0.25);
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  color: #2c3e2d;
+}
+
+.preview-hero {
+  background: linear-gradient(135deg, #e9f3ee 0%, #d8ebde 100%);
+  padding: 32rpx 32rpx 28rpx;
+  border-radius: 24rpx;
+  margin-bottom: 24rpx;
+  border: 1rpx solid rgba(91, 168, 143, 0.18);
+}
+
+.preview-hero-name {
+  font-size: 40rpx;
+  font-weight: 800;
+  color: #1f4a3d;
+  margin-bottom: 6rpx;
+}
+
+.preview-hero-sub {
+  font-size: 24rpx;
+  color: #4a6b5d;
+  margin-bottom: 22rpx;
+}
+
+.preview-hero-row {
+  display: flex;
+  gap: 16rpx;
+  flex-wrap: wrap;
+}
+
+.meta-pill {
+  flex: 1 1 auto;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1rpx solid rgba(91, 168, 143, 0.2);
+  padding: 14rpx 16rpx;
+  border-radius: 14rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 140rpx;
+}
+
+.meta-num {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #1f4a3d;
+}
+
+.meta-lbl {
+  font-size: 20rpx;
+  color: #4a6b5d;
+  margin-top: 2rpx;
+}
+
+/* ===== 健康标签 ===== */
+.tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-bottom: 24rpx;
+  padding: 0 4rpx;
+}
+
+.health-tag {
+  font-size: 22rpx;
+  padding: 8rpx 18rpx;
+  background: rgba(91, 168, 143, 0.12);
+  color: #2c5e51;
+  border-radius: 999rpx;
+  border: 1rpx solid rgba(91, 168, 143, 0.25);
+}
+
+/* ===== 食材卡 ===== */
+.ing-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+}
+
+.ing-card {
+  flex: 0 0 calc(33.33% - 10rpx);
+  background: rgba(255, 255, 255, 0.7);
+  border: 1rpx solid rgba(91, 168, 143, 0.18);
+  border-radius: 14rpx;
+  padding: 16rpx 12rpx;
+  text-align: center;
+}
+
+.ing-card-name {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #1f4a3d;
+  margin-bottom: 6rpx;
+}
+
+.ing-card-amount {
+  font-size: 22rpx;
+  color: #6b7c6e;
+}
+
+.condiment-hint {
+  font-size: 22rpx;
+  color: #6b7c6e;
+  margin-top: 16rpx;
+  text-align: right;
+}
+
+.condiment-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.condiment-chip {
+  background: rgba(91, 168, 143, 0.08);
+  border: 1rpx solid rgba(91, 168, 143, 0.2);
+  padding: 10rpx 18rpx;
+  border-radius: 12rpx;
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.condiment-name {
+  font-size: 24rpx;
+  color: #2c5e51;
+  font-weight: 600;
+}
+
+.condiment-amount {
+  font-size: 20rpx;
+  color: #6b7c6e;
+}
+
+/* ===== 步骤 ===== */
+.step-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18rpx;
+}
+
+.step-item {
+  display: flex;
+  gap: 18rpx;
+  align-items: flex-start;
+}
+
+.step-num {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 50%;
+  background: #5ba88f;
+  color: #fff;
+  font-size: 28rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.step-text {
+  flex: 1;
+  font-size: 28rpx;
+  color: #2c3e2d;
+  line-height: 1.6;
+  padding-top: 6rpx;
+}
+
+.tip-text {
+  font-size: 26rpx;
+  color: #4a6b5d;
+  background: rgba(91, 168, 143, 0.06);
+  padding: 18rpx 22rpx;
+  border-radius: 14rpx;
+  line-height: 1.6;
+}
+
+.bottom-spacer { height: 40rpx; }
+.bottom-spacer-lg { height: 80rpx; }

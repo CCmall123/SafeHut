@@ -1,0 +1,1193 @@
+/* ===== 冰箱页样式 - 薄荷绿中国风 ===== */
+.page {
+  min-height: 100vh;
+  background: 
+    url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%235BA88F' fill-opacity='0.025'%3E%3Cpath d='M30 0v10h-5v5h5v10h5V15h5V5h-5V0z'/%3E%3Ccircle cx='30' cy='40' r='2'/%3E%3Ccircle cx='30' cy='52' r='1.5'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(ellipse 40% 30% at 90% 15%, rgba(91, 168, 143, 0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 35% 25% at 10% 85%, rgba(201, 169, 97, 0.05) 0%, transparent 50%),
+    linear-gradient(180deg, #F0F7F4 0%, #E8F1ED 50%, #F0F7F4 100%);
+  display: flex;
+  flex-direction: column;
+}
+
+/* 顶部状态栏 */
+.status-bar {
+  height: 44px;
+  background: linear-gradient(180deg, var(--mint-dark) 0%, var(--mint) 100%);
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  padding-bottom: 8px;
+  position: relative;
+}
+
+.status-bar::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold-light), var(--gold), var(--gold-light), transparent);
+}
+
+/* 顶部竹节装饰 */
+.top-bar {
+  height: 8px;
+  background: linear-gradient(90deg, 
+    var(--mint-dark) 0%, 
+    var(--mint) 15%, 
+    var(--mint-light) 30%,
+    var(--mint) 50%,
+    var(--mint-light) 70%,
+    var(--mint) 85%,
+    var(--mint-dark) 100%
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bamboo-node {
+  width: 12px;
+  height: 12px;
+  background: linear-gradient(135deg, var(--mint-light), var(--mint));
+  border-radius: 50%;
+  margin: 0 20px;
+  box-shadow: 0 2px 6px rgba(91, 168, 143, 0.3);
+}
+
+.bamboo-segment {
+  width: 30px;
+  height: 4px;
+  background: linear-gradient(90deg, var(--mint), var(--mint-light));
+  border-radius: 2px;
+}
+
+/* 导航栏 */
+.navbar {
+  background: rgba(240, 247, 244, 0.95);
+  backdrop-filter: blur(20px);
+  padding: 14px 18px 18px;
+  border-bottom: 1px solid rgba(91, 168, 143, 0.1);
+}
+
+.nav-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.nav-title {
+  font-size: 20px;
+  color: #3D8570;
+  letter-spacing: 2px;
+  font-family: 'KaiTi', 'STKaiti', serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 60vw;
+}
+
+.nav-sub {
+  font-size: 11px;
+  color: #5A6B5C;
+  letter-spacing: 1px;
+  margin-top: 4px;
+}
+
+.nav-action {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #5BA88F, #4A9A80);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 20px rgba(91, 168, 143, 0.3);
+}
+
+.nav-action-locked {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(201, 169, 97, 0.12);
+  border: 1px dashed #C9A961;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.action-locked-icon {
+  font-size: 18px;
+  color: #C9A961;
+}
+
+.action-icon {
+  font-size: 26px;
+  color: #FAFDFB;
+  font-weight: 300;
+}
+
+/* 统计概览 */
+.fridge-overview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 20px;
+  background: linear-gradient(145deg, #FAFDFB, #F0F7F4);
+  margin: 0 16px;
+  border-radius: 20px;
+  box-shadow: 0 4px 20px rgba(91, 168, 143, 0.07);
+  border: 1px solid rgba(91, 168, 143, 0.08);
+  margin-top: -10px;
+  position: relative;
+  z-index: 2;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.overview-item {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.overview-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.overview-icon.mint {
+  background: rgba(91, 168, 143, 0.1);
+  box-shadow: 0 2px 8px rgba(91, 168, 143, 0.12);
+}
+
+.overview-icon.gold {
+  background: rgba(201, 169, 97, 0.1);
+  box-shadow: 0 2px 8px rgba(201, 169, 97, 0.12);
+}
+
+.overview-icon.danger {
+  background: rgba(220, 80, 60, 0.1);
+  box-shadow: 0 2px 8px rgba(220, 80, 60, 0.12);
+}
+
+.overview-num.danger {
+  color: #C94030;
+}
+
+.overview-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.overview-num {
+  font-size: 26px;
+  color: #3D8570;
+  font-weight: 600;
+  font-family: 'KaiTi', 'STKaiti', serif;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.overview-num.warning {
+  color: #C9A961;
+}
+
+.overview-label {
+  font-size: 11px;
+  color: #5A6B5C;
+  letter-spacing: 1px;
+  margin-top: 2px;
+  white-space: nowrap;
+}
+
+.overview-divider {
+  width: 1px;
+  height: 44px;
+  background: linear-gradient(180deg, transparent, rgba(91, 168, 143, 0.12), transparent);
+  margin: 0 16px;
+}
+
+/* 分类区域 */
+.category-section {
+  padding: 14px 0 6px;
+  background: rgba(240, 247, 244, 0.9);
+}
+
+.category-scroll {
+  white-space: nowrap;
+}
+
+.category-list {
+  display: flex;
+  padding: 0 12px;
+  gap: 8px;
+}
+
+.category-item {
+  display: flex;
+  align-items: center;
+  padding: 9px 16px;
+  border-radius: 30px;
+  background: rgba(91, 168, 143, 0.06);
+  border: 1px solid rgba(91, 168, 143, 0.12);
+  transition: all 0.25s;
+  white-space: nowrap;
+  gap: 6px;
+}
+
+.category-item.active {
+  background: linear-gradient(135deg, #5BA88F, #4A9A80);
+  color: #FAFDFB;
+  border-color: transparent;
+  box-shadow: 0 4px 16px rgba(91, 168, 143, 0.28);
+  transform: translateY(-1px);
+}
+
+.cat-icon {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.cat-text {
+  font-size: 13px;
+  letter-spacing: 1px;
+  color: inherit;
+}
+
+/* 食材列表 */
+.ingredient-list {
+  flex: 1;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+/* 临期区域 */
+.expiring-section {
+  margin-bottom: 24px;
+}
+
+.expiring-header {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  background: rgba(201, 169, 97, 0.1);
+  border-radius: 16px;
+  margin-bottom: 14px;
+}
+
+.expiring-icon {
+  font-size: 18px;
+  margin-right: 8px;
+}
+
+.expiring-title {
+  flex: 1;
+  font-size: 14px;
+  color: #A08040;
+  letter-spacing: 2px;
+  font-family: 'KaiTi', 'STKaiti', serif;
+}
+
+.expiring-count {
+  font-size: 11px;
+  color: #A08040;
+  padding: 4px 12px;
+  background: rgba(201, 169, 97, 0.15);
+  border-radius: 12px;
+}
+
+.expiring-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.expiring-grid .ingredient-card {
+  width: calc(50% - 5px);
+}
+
+/* 正常区域标题 */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.section-title {
+  font-size: 15px;
+  color: #2C3E30;
+  letter-spacing: 2px;
+  font-family: 'KaiTi', 'STKaiti', serif;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.section-title::before {
+  content: '◆';
+  font-size: 9px;
+  color: #5BA88F;
+  margin-right: 8px;
+  flex-shrink: 0;
+}
+
+.section-count {
+  font-size: 11px;
+  color: #5A6B5C;
+  flex-shrink: 0;
+}
+
+/* 食材卡片 */
+.ingredient-card {
+  display: flex;
+  align-items: center;
+  padding: 14px 16px 14px 14px;
+  background: linear-gradient(145deg, #FAFDFB, #F0F7F4);
+  border-radius: 16px;
+  margin-bottom: 10px;
+  box-shadow: 0 2px 12px rgba(91, 168, 143, 0.06);
+  border: 1px solid rgba(91, 168, 143, 0.08);
+  transition: all 0.2s;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.ingredient-card:active {
+  transform: scale(0.98);
+}
+
+.ingredient-card.expiring {
+  border-color: rgba(201, 169, 97, 0.25);
+  background: linear-gradient(145deg, rgba(201, 169, 97, 0.04), rgba(201, 169, 97, 0.01));
+}
+
+/* 卡片左侧装饰条 */
+.card-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #5BA88F;
+  margin-right: 14px;
+  flex-shrink: 0;
+  box-shadow: 0 0 6px rgba(91, 168, 143, 0.4);
+}
+
+.ingredient-card.expiring .card-dot {
+  background: #C9A961;
+  box-shadow: 0 0 6px rgba(201, 169, 97, 0.4);
+}
+
+.card-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.card-name {
+  font-size: 15px;
+  color: #2C3E30;
+  letter-spacing: 2px;
+  font-family: 'KaiTi', 'STKaiti', serif;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.frozen-tag {
+  display: inline-block;
+  font-size: 10px;
+  color: #4A8AB8;
+  background: rgba(74, 138, 184, 0.1);
+  border: 1px solid rgba(74, 138, 184, 0.25);
+  padding: 1px 6px;
+  border-radius: 6px;
+  letter-spacing: 1px;
+  font-family: 'PingFang SC', sans-serif;
+  flex-shrink: 0;
+}
+
+.card-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+
+.card-amount {
+  font-size: 12px;
+  color: #5A6B5C;
+}
+
+.card-exp {
+  font-size: 10px;
+  padding: 3px 10px;
+  background: rgba(91, 168, 143, 0.1);
+  color: #5A8579;
+  border-radius: 10px;
+}
+
+.card-added {
+  font-size: 10px;
+  color: #8A9B8C;
+  margin-top: 2px;
+}
+
+/* 空状态 */
+.empty-state {
+  text-align: center;
+  padding: 40px 24px;
+}
+
+.empty-illustration {
+  position: relative;
+  display: inline-block;
+  margin-bottom: 20px;
+}
+
+.empty-icon-wrap {
+  position: relative;
+  display: inline-block;
+  animation: emptyBounce 3s ease-in-out infinite;
+}
+
+.empty-icon {
+  font-size: 88px;
+}
+
+@keyframes emptyBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.empty-decoration {
+  position: absolute;
+  top: 10px;
+  right: -15px;
+  width: 50px;
+  height: 50px;
+  border: 2px dashed rgba(91, 168, 143, 0.25);
+  border-radius: 50%;
+  animation: rotateDeco 8s linear infinite;
+}
+
+@keyframes rotateDeco {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.empty-title {
+  font-size: 18px;
+  color: #2C3E30;
+  letter-spacing: 4px;
+  margin-bottom: 8px;
+  font-family: 'KaiTi', 'STKaiti', serif;
+}
+
+.empty-sub {
+  font-size: 13px;
+  color: #5A6B5C;
+  margin-bottom: 16px;
+}
+
+.empty-action {
+  display: inline-block;
+  background: linear-gradient(135deg, #C9A961 0%, #B8954A 100%);
+  color: #FFFFFF;
+  font-size: 14px;
+  padding: 10px 28px;
+  border-radius: 22px;
+  letter-spacing: 3px;
+  font-family: 'KaiTi', 'STKaiti', serif;
+  box-shadow: 0 4px 12px rgba(201, 169, 97, 0.3);
+}
+
+.empty-tip {
+  font-size: 11px;
+  color: #5BA88F;
+  padding: 8px 16px;
+  background: rgba(91, 168, 143, 0.08);
+  border-radius: 16px;
+  display: inline-block;
+}
+
+/* 底部操作栏 */
+.bottom-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  background: linear-gradient(180deg, rgba(250, 253, 251, 0.98), rgba(250, 253, 251, 0.95));
+  backdrop-filter: blur(20px);
+  border-top: 1px solid rgba(91, 168, 143, 0.1);
+}
+
+.bar-left {
+  display: flex;
+  align-items: center;
+}
+
+.selected-info {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.selected-num {
+  font-size: 24px;
+  color: #5BA88F;
+  font-weight: 600;
+  font-family: 'KaiTi', 'STKaiti', serif;
+}
+
+.selected-label {
+  font-size: 12px;
+  color: #5A6B5C;
+}
+
+.bar-right {
+  display: flex;
+  gap: 10px;
+}
+
+.bar-action {
+  padding: 10px 18px;
+  border-radius: 20px;
+  background: rgba(91, 168, 143, 0.1);
+  border: 1px solid rgba(91, 168, 143, 0.15);
+}
+
+.bar-action.primary {
+  background: linear-gradient(135deg, #5BA88F, #4A9A80);
+  border-color: transparent;
+}
+
+.action-text {
+  font-size: 13px;
+  color: #5A6B5C;
+  letter-spacing: 2px;
+}
+
+.bar-action.primary .action-text {
+  color: #FAFDFB;
+}
+
+/* 弹窗 */
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 100;
+}
+
+.modal-mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(44, 62, 48, 0.5);
+  backdrop-filter: blur(6px);
+}
+
+.modal-content {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(180deg, #FAFDFB, #F0F7F4);
+  border-radius: 32px 32px 0 0;
+  max-height: 88vh;
+  overflow-y: auto;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 26px 24px 20px;
+  border-bottom: 1px solid rgba(91, 168, 143, 0.1);
+}
+
+.modal-title {
+  font-size: 18px;
+  color: #2C3E30;
+  letter-spacing: 6px;
+  font-family: 'KaiTi', 'STKaiti', serif;
+}
+
+.modal-close {
+  font-size: 32px;
+  color: #5A6B5C;
+  font-weight: 300;
+}
+
+.modal-body {
+  padding: 24px;
+}
+
+.quick-add {
+  margin-bottom: 28px;
+}
+
+.quick-title {
+  font-size: 14px;
+  color: #5A6B5C;
+  letter-spacing: 4px;
+  margin-bottom: 16px;
+  font-family: 'KaiTi', 'STKaiti', serif;
+}
+
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+
+.quick-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 6px;
+  background: linear-gradient(145deg, #FAFDFB, #F0F7F4);
+  border-radius: 14px;
+  border: 1px solid rgba(91, 168, 143, 0.1);
+  transition: all 0.2s;
+  box-shadow: 0 2px 8px rgba(91, 168, 143, 0.05);
+}
+
+.quick-item:active {
+  background: rgba(91, 168, 143, 0.1);
+  transform: scale(0.95);
+  box-shadow: 0 1px 4px rgba(91, 168, 143, 0.08);
+}
+
+.quick-icon {
+  font-size: 26px;
+  margin-bottom: 4px;
+  line-height: 1;
+}
+
+.quick-name {
+  font-size: 11px;
+  color: #5A6B5C;
+  letter-spacing: 1px;
+  text-align: center;
+}
+
+.custom-add {
+  border-top: 1px dashed rgba(91, 168, 143, 0.25);
+  padding-top: 24px;
+}
+
+.custom-title {
+  font-size: 14px;
+  color: #5A6B5C;
+  letter-spacing: 4px;
+  margin-bottom: 16px;
+  font-family: 'KaiTi', 'STKaiti', serif;
+}
+
+.custom-form {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.custom-input {
+  flex: 1;
+  padding: 12px 14px;
+  background: #F0F7F4;
+  border: 1px solid rgba(91, 168, 143, 0.15);
+  border-radius: 12px;
+  font-size: 14px;
+  color: #2C3E30;
+}
+
+.custom-input.small {
+  width: 70px;
+  flex: 0 0 70px;
+}
+
+.custom-unit {
+  padding: 12px 14px;
+  background: #F0F7F4;
+  border: 1px solid rgba(91, 168, 143, 0.15);
+  border-radius: 12px;
+  font-size: 14px;
+  min-width: 65px;
+  text-align: center;
+  color: #5A6B5C;
+}
+
+.btn-add {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: linear-gradient(135deg, #5BA88F, #4A9A80);
+  color: #FAFDFB;
+  font-size: 14px;
+  border: none;
+  border-radius: 16px;
+  letter-spacing: 2px;
+  font-family: 'KaiTi', 'STKaiti', serif;
+  box-shadow: 0 4px 16px rgba(91, 168, 143, 0.2);
+}
+
+.btn-icon {
+  font-size: 18px;
+  margin-right: 8px;
+}
+
+/* 底部安全区 */
+.bottom-safe {
+  height: 80px;
+}
+
+/* ===== 快捷设置卡片（选中食材后显示） ===== */
+.quick-settings {
+  margin-bottom: 16px;
+}
+
+.settings-card {
+  background: linear-gradient(145deg, rgba(91, 168, 143, 0.06), rgba(91, 168, 143, 0.02));
+  border: 1px solid rgba(91, 168, 143, 0.18);
+  border-radius: 18px;
+  padding: 16px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.setting-row:last-of-type {
+  margin-bottom: 14px;
+}
+
+/* ===== 设置时间 ===== */
+.time-row {
+  display: flex;
+  align-items: center;
+  margin-top: 10px;
+  background: #F5F9F7;
+  border-radius: 10px;
+  padding: 8px 12px;
+}
+
+.time-row-icon {
+  font-size: 14px;
+  margin-right: 8px;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.time-val {
+  font-size: 13px;
+  color: #444;
+  white-space: nowrap;
+}
+
+.time-val-now {
+  color: #5BA88F;
+}
+
+.time-right {
+  flex-shrink: 0;
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+}
+
+.tag-now {
+  font-size: 14px;
+  color: #5BA88F;
+  background: rgba(91, 168, 143, 0.1);
+  border-radius: 16px;
+  border: none;
+  padding: 0 10px;
+  height: 28px;
+  min-width: 80px;
+  max-width: 100px;
+  line-height: 28px;
+  letter-spacing: 2px;
+  font-family: 'KaiTi', 'STKaiti', serif;
+}
+
+.tag-now::after {
+  border: none;
+}
+
+.tag-now.on {
+  background: #5BA88F;
+  color: #fff;
+}
+
+.time-edit {
+  display: inline;
+}
+
+/* ===== 存储方式（冷藏/冷冻） ===== */
+.storage-row {
+  display: flex;
+  align-items: center;
+  padding: 10px 0;
+  gap: 12px;
+}
+
+.storage-label {
+  font-size: 13px;
+  color: #5A6B5F;
+  letter-spacing: 2px;
+  font-family: 'KaiTi', 'STKaiti', serif;
+  flex-shrink: 0;
+}
+
+.storage-tabs {
+  display: flex;
+  gap: 8px;
+  flex: 1;
+}
+
+.storage-tab {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 0;
+  background: rgba(91, 168, 143, 0.08);
+  border: 1px solid rgba(91, 168, 143, 0.15);
+  border-radius: 12px;
+  transition: all 0.2s;
+}
+
+.storage-tab.on {
+  background: linear-gradient(145deg, #5BA88F, #4A8A75);
+  border-color: transparent;
+  box-shadow: 0 2px 8px rgba(91, 168, 143, 0.3);
+}
+
+.storage-icon {
+  font-size: 14px;
+  margin-right: 4px;
+}
+
+.storage-text {
+  font-size: 13px;
+  color: #4A6B5A;
+  letter-spacing: 2px;
+  font-family: 'KaiTi', 'STKaiti', serif;
+}
+
+.storage-tab.on .storage-text {
+  color: #FFF;
+}
+
+.setting-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.setting-icon {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.setting-name {
+  font-size: 15px;
+  color: #2C3E30;
+  letter-spacing: 2px;
+  font-family: 'KaiTi', 'STKaiti', serif;
+}
+
+/* 步进器 */
+.stepper {
+  display: flex;
+  align-items: center;
+  background: #F0F7F4;
+  border: 1px solid rgba(91, 168, 143, 0.2);
+  border-radius: 12px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.stepper-btn {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  color: #5BA88F;
+  background: transparent;
+  font-weight: 300;
+}
+
+.stepper-btn:active {
+  background: rgba(91, 168, 143, 0.1);
+}
+
+.stepper-input {
+  width: 56px;
+  height: 40px;
+  text-align: center;
+  font-size: 17px;
+  color: #2C3E30;
+  border-left: 1px solid rgba(91, 168, 143, 0.15);
+  border-right: 1px solid rgba(91, 168, 143, 0.15);
+  background: #FAFDFB;
+  font-family: 'KaiTi', 'STKaiti', serif;
+}
+
+.stepper-input::after {
+  border: none;
+}
+
+.unit-picker {
+  padding: 10px 14px;
+  background: #F0F7F4;
+  border: 1px solid rgba(91, 168, 143, 0.2);
+  border-radius: 12px;
+  font-size: 14px;
+  color: #5A6B5C;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* 快捷食材选中态 */
+.quick-item.selected {
+  background: rgba(91, 168, 143, 0.15);
+  border-color: #5BA88F;
+  box-shadow: 0 2px 8px rgba(91, 168, 143, 0.2);
+}
+
+.quick-item.selected .quick-icon {
+  transform: scale(1.15);
+}
+
+/* ===== 过期食材样式 ===== */
+
+/* 过期区域 */
+.expired-section {
+  margin-bottom: 24px;
+}
+
+.expired-header {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  background: rgba(220, 80, 60, 0.08);
+  border-radius: 16px;
+  margin-bottom: 14px;
+  border: 1px solid rgba(220, 80, 60, 0.15);
+}
+
+.expired-icon {
+  font-size: 18px;
+  margin-right: 8px;
+}
+
+.expired-title {
+  flex: 1;
+  font-size: 14px;
+  color: #C94030;
+  letter-spacing: 2px;
+  font-family: 'KaiTi', 'STKaiti', serif;
+}
+
+.expired-count {
+  font-size: 11px;
+  color: #C94030;
+  padding: 4px 12px;
+  background: rgba(220, 80, 60, 0.12);
+  border-radius: 12px;
+}
+
+.expired-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* 顶部提醒条：过期/临期通用 */
+.expired-banner,
+.expiring-banner {
+  display: flex;
+  align-items: center;
+  padding: 8px 14px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+.expired-banner {
+  background: rgba(220, 80, 60, 0.06);
+  color: #C94030;
+  border: 1px dashed rgba(220, 80, 60, 0.25);
+}
+
+.expiring-banner {
+  background: rgba(201, 169, 97, 0.08);
+  color: #8A6D2B;
+  border: 1px dashed rgba(201, 169, 97, 0.3);
+}
+
+.banner-icon {
+  margin-right: 6px;
+  font-size: 13px;
+}
+
+.banner-text {
+  flex: 1;
+  font-family: 'KaiTi', 'STKaiti', serif;
+}
+
+/* 丢弃按钮 */
+.btn-discard {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 10px;
+  padding: 8px 14px;
+  background: linear-gradient(145deg, #DC503C, #C94030);
+  color: #FFF;
+  border-radius: 999rpx;
+  font-size: 12px;
+  letter-spacing: 1px;
+  box-shadow: 0 2px 8px rgba(220, 80, 60, 0.25);
+  transition: transform 0.15s, opacity 0.15s;
+}
+
+.btn-discard-hover {
+  transform: scale(0.95);
+  opacity: 0.85;
+}
+
+.btn-discard-soft {
+  background: linear-gradient(145deg, #C9A961, #A08040);
+  box-shadow: 0 2px 8px rgba(201, 169, 97, 0.25);
+}
+
+.btn-discard-icon {
+  font-size: 13px;
+  margin-right: 4px;
+}
+
+.btn-discard-text {
+  font-size: 12px;
+}
+
+/* 过期 / 临期 卡片：单列整行 */
+.expired-grid,
+.expiring-grid {
+  display: block;
+}
+
+.expired-grid .ingredient-card,
+.expiring-grid .ingredient-card {
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+/* 过期卡片 */
+.ingredient-card.expired {
+  border-color: rgba(220, 80, 60, 0.2);
+  background: linear-gradient(145deg, rgba(220, 80, 60, 0.04), rgba(220, 80, 60, 0.01));
+}
+
+.ingredient-card.expired:active {
+  transform: scale(0.98);
+}
+
+/* 危险色点 */
+.danger-dot {
+  background: #DC503C !important;
+  box-shadow: 0 0 6px rgba(220, 80, 60, 0.5) !important;
+}
+
+.warning-dot {
+  background: #C9A961 !important;
+  box-shadow: 0 0 6px rgba(201, 169, 97, 0.4) !important;
+}
+
+/* 危险文字 */
+.danger-text {
+  color: #C94030 !important;
+}
+
+/* 过期标签 */
+.card-exp.danger-tag {
+  background: rgba(220, 80, 60, 0.12);
+  color: #C94030;
+}
+
+/* 临期（剩 1-3 天） */
+.card-exp.warning-tag {
+  background: rgba(201, 169, 97, 0.18);
+  color: #A08040;
+}
+
+/* 正常（剩 4 天及以上） */
+.card-exp.normal-tag {
+  background: rgba(91, 168, 143, 0.12);
+  color: #5A8579;
+}
+
+/* 分类 Tab 危险/警告文字 */
+.cat-text.danger {
+  color: #C94030;
+}
+
+.cat-text.warning {
+  color: #A08040;
+}
+
+/* 新鲜度文字标签 */
+.card-freshness {
+  font-size: 10px;
+  padding: 3px 10px;
+  background: rgba(91, 168, 143, 0.12);
+  color: #5A8579;
+  border-radius: 10px;
+}
+
+.card-freshness.warning-tag {
+  background: rgba(201, 169, 97, 0.18);
+  color: #A08040;
+}
+
+.card-freshness.normal-tag {
+  background: rgba(91, 168, 143, 0.12);
+  color: #5A8579;
+}

@@ -1,0 +1,45 @@
+# Node
+node_modules/
+npm-debug.log*
+yarn-error.log
+yarn-debug.log
+pnpm-debug.log
+
+# 微信小程序
+miniprogram_npm/
+project.private.config.json
+miniprogram/miniprogram_npm/
+
+# IDE / 编辑器
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Cursor IDE 本地配置（仅提交 rules / skills，不提交 lock / mcp 状态）
+skills-lock.json
+.cursor/projects/
+.cursor/terminals/
+.cursor/agent-transcripts/
+.cursor/skills/test.tar.gz
+
+# 环境与密钥
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# 云函数本地依赖（云端会装）
+cloudfunctions/**/node_modules/
+
+# 终端与日志
+*.log
+logs/
+.cursor/projects/
+
+# 临时
+tmp/
+*.tmp
+.cache/

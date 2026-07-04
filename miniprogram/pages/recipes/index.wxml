@@ -1,0 +1,105 @@
+<view class="page">
+  <!-- 自定义导航栏 -->
+  <view class="status-bar"></view>
+  <view class="top-bar"></view>
+
+  <view class="navbar">
+    <view class="nav-content">
+      <text class="nav-title">菜谱大全</text>
+      <text class="nav-sub">SCOPE RECIPES</text>
+    </view>
+  </view>
+
+  <!-- 餐次 tab（固定在导航栏下方） -->
+  <view class="meal-tabs-wrap">
+    <scroll-view scroll-x class="meal-tabs-scroll">
+      <view class="meal-tabs">
+        <view
+          wx:for="{{mealTypes}}"
+          wx:key="key"
+          class="meal-tab {{currentMealType === item.key ? 'active' : ''}}"
+          data-meal-type="{{item.key}}"
+          bindtap="switchMealType"
+        >
+          <text class="meal-tab-icon">{{item.key === 'all' ? '🍽️' : item.key === 'breakfast' ? '🌅' : item.key === 'lunch' ? '☀️' : '🌙'}}</text>
+          <text class="meal-tab-label">{{item.label}}</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 口味筛选（固定） -->
+  <view class="style-filter-wrap">
+    <scroll-view scroll-x class="style-filter-scroll">
+      <view class="style-filter">
+        <view
+          wx:for="{{styles}}"
+          wx:key="key"
+          class="style-btn {{selectedStyles.indexOf(item.key) > -1 ? 'active' : ''}}"
+          data-style="{{item.key}}"
+          bindtap="toggleStyle"
+        >
+          <text class="style-btn-dot" style="background: {{item.color}}"></text>
+          <text class="style-btn-label">{{item.label}}</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 菜谱列表（滚动区域） -->
+  <scroll-view scroll-y class="list-scroll" refresher-enabled>
+    <view class="content">
+      <view wx:if="{{loading}}" class="loading-wrap">
+        <text class="loading-text">加载中...</text>
+      </view>
+
+      <view wx:elif="{{showEmpty}}" class="empty-wrap">
+        <text class="empty-icon">🍳</text>
+        <text class="empty-text">暂无符合条件的菜谱</text>
+        <text class="empty-sub">试试切换餐次或口味筛选</text>
+      </view>
+
+      <view wx:else class="recipe-grid">
+        <view
+          wx:for="{{recipes}}"
+          wx:key="_id"
+          class="recipe-card"
+          data-id="{{item._id}}"
+          bindtap="goToDetail"
+        >
+          <!-- 图片区（仅 cloud:// 或 http(s):// 才渲染，避免坏本地路径 500） -->
+          <view class="card-image">
+            <image
+              wx:if="{{item._imageUrl || (item.imageUrl && (item.imageUrl.indexOf('cloud://') === 0 || item.imageUrl.indexOf('http') === 0))}}"
+              class="card-img"
+              src="{{item._imageUrl || item.imageUrl}}"
+              mode="aspectFill"
+              lazy-load
+              binderror="onImageError"
+              data-idx="{{index}}"
+            />
+            <!-- 无图片时的 emoji 兜底 -->
+            <view wx:else class="card-image-fallback">
+              <text class="card-image-emoji">🍲</text>
+            </view>
+            <!-- 口味标签角标 -->
+            <view class="style-tag" style="background: {{item.styleColor}}">
+              <text class="style-tag-text">{{item.styleLabel}}</text>
+            </view>
+          </view>
+          <!-- 卡片内容 -->
+          <view class="card-body">
+            <text class="card-name">{{item.name}}</text>
+            <view class="card-meta">
+              <text class="card-time">⏱{{item.totalMinutes}}分钟</text>
+              <text class="card-difficulty">◆ {{item.difficulty === 1 ? '简单' : item.difficulty === 2 ? '中等' : '较难'}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部安全区 -->
+    <view class="bottom-safe"></view>
+  </scroll-view>
+</view>

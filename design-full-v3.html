@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>食安小栈</title>
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=ZCOOL+XiaoWei&family=Noto+Serif+SC:wght@400;500;600;700&family=Long+Cang&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    :root {
+      --mint: #5BA88F; --mint-light: #8FCBB0; --mint-dark: #3D8570; --mint-pale: #E8F4EF;
+      --gold: #C9A961; --gold-light: #E8D4A8; --cinnabar: #C94043;
+      --ink: #2C3E35; --ink-light: #5A6B5C; --paper: #FAF8F3; --paper-warm: #F5EFE0; --jade: #FAFDFB;
+    }
+    body { font-family: 'Noto Serif SC', serif; background: linear-gradient(135deg, #1a2f25 0%, #0d1a12 100%); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 20px 0; }
+    .page-nav { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 20px; max-width: 390px; padding: 0 20px; }
+    .page-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(91,168,143,0.3); color: var(--mint-light); padding: 8px 14px; border-radius: 20px; font-size: 12px; cursor: pointer; transition: all 0.3s; }
+    .page-btn:hover, .page-btn.active { background: var(--mint); color: var(--jade); border-color: var(--mint); }
+    .phone { width: 100%; max-width: 390px; min-height: 720px; max-height: 890px; background: var(--paper); border-radius: 40px; overflow: hidden; position: relative; box-shadow: 0 50px 100px rgba(0,0,0,0.5), 0 20px 60px rgba(91,168,143,0.15), inset 0 0 0 2px rgba(91,168,143,0.2); }
+    .status-bar { height: 44px; background: linear-gradient(180deg, var(--mint-dark) 0%, var(--mint) 100%); display: flex; justify-content: center; align-items: flex-end; padding-bottom: 8px; position: relative; }
+    .status-bar::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent); }
+    .status-time { color: var(--jade); font-size: 14px; font-weight: 600; }
+    .page { display: none; height: calc(100vh - 44px); overflow-y: auto; position: relative; }
+    .page::-webkit-scrollbar { display: none; } .page { -ms-overflow-style: none; scrollbar-width: none; }
+    .page.active { display: block; }
+    .bg-texture { position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 0; }
+    .bg-texture::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: radial-gradient(ellipse at 15% 0%, rgba(143,203,176,0.1) 0%, transparent 50%), radial-gradient(ellipse at 85% 100%, rgba(201,169,97,0.08) 0%, transparent 50%), linear-gradient(180deg, var(--paper) 0%, var(--paper-warm) 100%); }
+    .fret-border { position: absolute; width: 100%; height: 6px; background: repeating-linear-gradient(90deg, var(--mint) 0px, var(--mint) 2px, transparent 2px, transparent 5px, var(--gold) 5px, var(--gold) 7px, transparent 7px, transparent 10px); opacity: 0.25; }
+    .fret-top { top: 0; } .fret-bottom { bottom: 80px; }
+    .welcome-wrap { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 24px 120px; position: relative; z-index: 1; }
+    .cloud-wrap { position: absolute; font-size: 100px; opacity: 0.05; color: var(--mint); animation: cloudDrift 10s ease-in-out infinite; }
+    .cloud-1 { top: 8%; left: -15%; } .cloud-2 { top: 35%; right: -12%; animation-delay: 3s; font-size: 70px; } .cloud-3 { bottom: 18%; left: -8%; animation-delay: 6s; }
+    @keyframes cloudDrift { 0%,100% { transform: translateY(0) rotate(-8deg); } 50% { transform: translateY(-20px) rotate(-3deg); } }
+    .logo-wrap { text-align: center; margin-bottom: 36px; }
+    .logo-circle { width: 120px; height: 120px; margin: 0 auto 20px; position: relative; }
+    .logo-ring { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); border: 2px solid var(--mint); border-radius: 50%; }
+    .ring-1 { width: 120px; height: 120px; animation: ringPulse 3s ease-out infinite; }
+    .ring-2 { width: 95px; height: 95px; animation: ringPulse 3s ease-out infinite 0.4s; }
+    .ring-3 { width: 70px; height: 70px; animation: ringPulse 3s ease-out infinite 0.8s; }
+    @keyframes ringPulse { 0% { transform: translate(-50%,-50%) scale(1); opacity: 0.5; } 100% { transform: translate(-50%,-50%) scale(1.5); opacity: 0; } }
+    .logo-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 88px; height: 88px; background: linear-gradient(145deg, var(--mint) 0%, var(--mint-dark) 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 20px 50px rgba(91,168,143,0.4), inset 0 3px 0 rgba(255,255,255,0.3), inset 0 -3px 0 rgba(0,0,0,0.1); }
+    .logo-svg { width: 48px; height: 48px; }
+    .brand-title { font-family: 'Ma Shan Zheng', cursive; font-size: 56px; color: var(--mint-dark); letter-spacing: 18px; text-shadow: 0 4px 20px rgba(91,168,143,0.2); }
+    .brand-sub { font-family: 'ZCOOL XiaoWei', serif; font-size: 13px; color: var(--ink-light); letter-spacing: 12px; margin-top: 8px; }
+    .poem-wrap { background: linear-gradient(145deg, rgba(255,255,255,0.97), rgba(253,248,240,0.92)); border-radius: 30px; padding: 36px 30px; margin: 0 0 40px; max-width: 300px; position: relative; box-shadow: 0 24px 60px rgba(0,0,0,0.08), 0 6px 16px rgba(91,168,143,0.08); border: 1px solid rgba(91,168,143,0.1); }
+    .poem-wrap::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--mint-light), var(--gold), var(--mint-light)); border-radius: 30px 30px 0 0; }
+    .poem-mark { position: absolute; font-size: 60px; color: var(--mint); opacity: 0.06; font-family: 'Noto Serif SC', serif; line-height: 1; }
+    .poem-mark.open { top: 12px; left: 14px; } .poem-mark.close { bottom: 12px; right: 14px; transform: rotate(180deg); }
+    .poem-text { font-size: 18px; color: var(--ink); line-height: 2.5; letter-spacing: 6px; text-align: center; position: relative; z-index: 1; }
+    .plum-row { display: flex; justify-content: center; gap: 20px; margin-top: 20px; }
+    .plum { font-size: 16px; color: var(--cinnabar); opacity: 0.35; animation: plumFade 3s ease-in-out infinite; }
+    .plum:nth-child(2) { animation-delay: 0.5s; } .plum:nth-child(3) { animation-delay: 1s; }
+    @keyframes plumFade { 0%,100% { opacity: 0.35; transform: scale(1); } 50% { opacity: 0.55; transform: scale(1.1); } }
+    .btn-primary { width: 230px; background: linear-gradient(145deg, var(--mint) 0%, var(--mint-dark) 100%); color: var(--jade); border: none; padding: 18px 36px; border-radius: 50px; font-size: 16px; letter-spacing: 8px; font-family: 'ZCOOL XiaoWei', serif; cursor: pointer; position: relative; overflow: hidden; box-shadow: 0 18px 50px rgba(91,168,143,0.4), inset 0 2px 0 rgba(255,255,255,0.2); transition: all 0.3s ease; z-index: 1; }
+    .btn-primary::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent); transition: left 0.6s ease; }
+    .btn-primary:hover::before { left: 100%; } .btn-primary:hover { transform: translateY(-3px); }
+    .step-wrap { padding: 36px 20px 120px; position: relative; z-index: 1; }
+    .step-nav { display: flex; justify-content: center; margin-bottom: 32px; }
+    .step-group { display: flex; align-items: center; }
+    .step-dot { width: 44px; height: 44px; background: var(--paper-warm); border: 2px solid var(--mint-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Ma Shan Zheng', cursive; font-size: 20px; color: var(--mint); transition: all 0.4s ease; }
+    .step-dot.active { background: linear-gradient(145deg, var(--mint), var(--mint-dark)); border-color: var(--mint); color: var(--jade); transform: scale(1.15); box-shadow: 0 10px 28px rgba(91,168,143,0.35); }
+    .step-dot.done { background: var(--mint); border-color: var(--mint); color: var(--jade); }
+    .step-dot.done::after { content: '✓'; font-size: 16px; font-family: system-ui; }
+    .step-dot.done span { display: none; }
+    .step-line { width: 40px; height: 2px; background: var(--mint-light); opacity: 0.25; position: relative; overflow: hidden; }
+    .step-line.active { opacity: 1; }
+    .step-line.active::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--mint); animation: lineGrow 0.4s ease forwards; }
+    @keyframes lineGrow { from { transform: scaleX(0); transform-origin: left; } to { transform: scaleX(1); } }
+    .step-header { text-align: center; margin-bottom: 24px; position: relative; }
+    .step-num-big { font-family: 'Ma Shan Zheng', cursive; font-size: 130px; color: var(--mint); opacity: 0.06; line-height: 1; margin-bottom: -80px; position: relative; z-index: 0; }
+    .step-title { font-family: 'Ma Shan Zheng', cursive; font-size: 32px; color: var(--ink); letter-spacing: 10px; position: relative; z-index: 1; }
+    .step-desc { font-size: 12px; color: var(--ink-light); letter-spacing: 2px; margin-top: 6px; }
+    .plum-sm { position: absolute; font-size: 44px; color: var(--cinnabar); opacity: 0.07; }
+    .plum-tr { top: 70px; right: 12px; transform: rotate(18deg); }
+    .plum-bl { bottom: 130px; left: 8px; transform: rotate(-12deg); font-size: 32px; }
+    .option-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .option-card { background: linear-gradient(145deg, rgba(255,255,255,0.97), rgba(253,248,240,0.92)); border-radius: 24px; padding: 22px 16px; text-align: center; cursor: pointer; transition: all 0.3s cubic-bezier(0.4,0,0.2,1); border: 2px solid transparent; position: relative; overflow: hidden; }
+    .option-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: radial-gradient(circle at 30% 20%, rgba(255,255,255,0.8), transparent 50%); pointer-events: none; }
+    .option-card:active { transform: scale(0.97); }
+    .option-card.selected { background: linear-gradient(145deg, var(--mint) 0%, var(--mint-dark) 100%); border-color: var(--mint-dark); box-shadow: 0 12px 36px rgba(91,168,143,0.3), inset 0 2px 0 rgba(255,255,255,0.2); }
+    .option-icon { font-size: 40px; display: block; margin-bottom: 12px; position: relative; z-index: 1; }
+    .option-name { font-size: 14px; color: var(--ink); letter-spacing: 4px; font-weight: 500; position: relative; z-index: 1; }
+    .option-desc { font-size: 11px; color: var(--ink-light); margin-top: 4px; position: relative; z-index: 1; }
+    .option-card.selected .option-name, .option-card.selected .option-desc { color: var(--jade); }
+    .check-mark { position: absolute; top: 10px; right: 10px; width: 24px; height: 24px; border: 2px solid var(--mint-light); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: transparent; transition: all 0.3s ease; z-index: 2; background: rgba(255,255,255,0.9); }
+    .option-card.selected .check-mark { background: var(--jade); border-color: var(--jade); color: var(--mint-dark); }
+    .bottom-bar { position: absolute; bottom: 0; left: 0; right: 0; padding: 16px 20px 36px; background: linear-gradient(to top, var(--paper) 60%, transparent); z-index: 10; }
+    .home-wrap { padding: 14px 14px 100px; position: relative; z-index: 1; }
+    .home-header { text-align: center; padding: 10px 0 18px; }
+    .home-title { font-family: 'Ma Shan Zheng', cursive; font-size: 30px; color: var(--mint-dark); letter-spacing: 12px; }
+    .home-sub { font-size: 11px; color: var(--ink-light); letter-spacing: 5px; margin-top: 2px; }
+    .greet-card { background: linear-gradient(145deg, rgba(255,255,255,0.98), rgba(253,248,240,0.94)); border-radius: 28px; padding: 22px 18px; margin-bottom: 14px; position: relative; overflow: hidden; box-shadow: 0 14px 40px rgba(0,0,0,0.06), 0 3px 10px rgba(91,168,143,0.06); border: 1px solid rgba(91,168,143,0.08); }
+    .greet-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--mint-light), var(--gold), var(--mint-light)); }
+    .greet-mark { position: absolute; top: 14px; right: 16px; font-size: 52px; color: var(--mint); opacity: 0.05; font-family: 'Noto Serif SC', serif; }
+    .greet-date { font-size: 11px; color: var(--ink-light); letter-spacing: 2px; }
+    .greet-lunar { font-size: 10px; color: var(--mint); letter-spacing: 3px; margin-top: 2px; }
+    .greet-title { font-family: 'Ma Shan Zheng', cursive; font-size: 24px; color: var(--mint-dark); letter-spacing: 6px; margin: 10px 0; }
+    .greet-question { font-family: 'Long+Cang', cursive; font-size: 42px; color: var(--ink); text-align: center; margin-top: 10px; letter-spacing: 6px; }
+    .greet-question .char { display: inline-block; color: var(--mint); position: relative; }
+    .greet-question .char::after { content: ''; position: absolute; bottom: 4px; left: 0; width: 100%; height: 4px; background: linear-gradient(90deg, var(--mint-light), var(--mint)); border-radius: 2px; }
+    .stats-row { display: flex; justify-content: space-around; background: linear-gradient(145deg, rgba(255,255,255,0.98), rgba(253,248,240,0.94)); border-radius: 24px; padding: 18px 12px; margin-bottom: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.04); border: 1px solid rgba(91,168,143,0.06); }
+    .stat-item { text-align: center; cursor: pointer; padding: 6px 14px; border-radius: 14px; transition: all 0.3s ease; }
+    .stat-item:hover { background: rgba(91,168,143,0.05); }
+    .stat-icon { width: 50px; height: 50px; border-radius: 50%; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center; font-size: 24px; position: relative; }
+    .stat-icon::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 50%; background: linear-gradient(180deg, rgba(255,255,255,0.4), transparent); border-radius: 50% 50% 0 0; }
+    .stat-icon.mint { background: linear-gradient(145deg, var(--mint-light), var(--mint)); }
+    .stat-icon.gold { background: linear-gradient(145deg, var(--gold-light), var(--gold)); }
+    .stat-icon.ruby { background: linear-gradient(145deg, #E8C8C8, var(--cinnabar)); }
+    .stat-num { font-size: 20px; font-weight: 600; color: var(--ink); }
+    .stat-label { font-size: 10px; color: var(--ink-light); margin-top: 3px; }
+    .select-block { margin-bottom: 14px; }
+    .block-title { font-size: 12px; color: var(--mint-dark); letter-spacing: 3px; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+    .block-title::before { content: '◆'; font-size: 8px; }
+    .pill-group { display: flex; gap: 10px; }
+    .pill-btn { flex: 1; background: linear-gradient(145deg, rgba(255,255,255,0.98), rgba(253,248,240,0.94)); border-radius: 20px; padding: 16px 8px; text-align: center; cursor: pointer; transition: all 0.3s ease; border: 2px solid transparent; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
+    .pill-btn:active { transform: scale(0.97); }
+    .pill-btn.selected { background: linear-gradient(145deg, var(--mint), var(--mint-dark)); border-color: var(--mint-dark); box-shadow: 0 6px 16px rgba(91,168,143,0.2); }
+    .pill-icon { font-size: 26px; display: block; margin-bottom: 5px; }
+    .pill-text { font-size: 13px; color: var(--ink); letter-spacing: 2px; }
+    .pill-btn.selected .pill-text { color: var(--jade); }
+    .people-group { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .people-btn { background: linear-gradient(145deg, rgba(255,255,255,0.98), rgba(253,248,240,0.94)); border-radius: 18px; padding: 16px 6px; text-align: center; cursor: pointer; transition: all 0.3s ease; border: 2px solid transparent; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
+    .people-btn:active { transform: scale(0.97); }
+    .people-btn.selected { background: linear-gradient(145deg, var(--mint), var(--mint-dark)); border-color: var(--mint-dark); box-shadow: 0 6px 16px rgba(91,168,143,0.2); }
+    .people-num { font-family: 'Ma Shan Zheng', cursive; font-size: 28px; color: var(--mint-dark); display: block; }
+    .people-label { font-size: 11px; color: var(--ink-light); }
+    .people-btn.selected .people-num, .people-btn.selected .people-label { color: var(--jade); }
+    .rec-zone { text-align: center; margin: 24px 0 18px; }
+    .steam-box { height: 52px; position: relative; margin-bottom: 8px; }
+    .steam-line { position: absolute; bottom: 0; width: 5px; background: linear-gradient(to top, var(--mint-light), transparent); border-radius: 3px; animation: steamUp 2.5s ease-out infinite; }
+    .steam-line:nth-child(1) { left: 35%; height: 34px; animation-delay: 0s; }
+    .steam-line:nth-child(2) { left: 50%; height: 52px; animation-delay: 0.4s; }
+    .steam-line:nth-child(3) { left: 65%; height: 28px; animation-delay: 0.8s; }
+    @keyframes steamUp { 0% { transform: translateY(0) scaleY(1); opacity: 0.7; } 50% { transform: translateY(-24px) scaleY(1.3); opacity: 0.3; } 100% { transform: translateY(-48px) scaleY(0.4); opacity: 0; } }
+    .ripple-wrap { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); }
+    .ripple-circle { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 55px; height: 55px; border: 2px solid var(--mint-light); border-radius: 50%; animation: rippleOut 3s ease-out infinite; }
+    .ripple-circle:nth-child(2) { animation-delay: 1s; } .ripple-circle:nth-child(3) { animation-delay: 2s; }
+    @keyframes rippleOut { 0% { transform: translate(-50%,-50%) scale(0.5); opacity: 0.6; } 100% { transform: translate(-50%,-50%) scale(3.5); opacity: 0; } }
+    .rec-btn { display: inline-block; background: linear-gradient(145deg, var(--mint), var(--mint-dark)); color: var(--jade); border: none; padding: 16px 38px; border-radius: 50px; font-size: 15px; letter-spacing: 6px; font-family: 'ZCOOL XiaoWei', serif; cursor: pointer; box-shadow: 0 16px 44px rgba(91,168,143,0.35), inset 0 1px 0 rgba(255,255,255,0.2); transition: all 0.3s ease; position: relative; }
+    .rec-btn::before, .rec-btn::after { content: '◆'; margin: 0 10px; opacity: 0.45; font-size: 10px; }
+    .rec-btn:active { transform: scale(0.97); }
+    .dish-card { background: linear-gradient(145deg, rgba(255,255,255,0.98), rgba(253,248,240,0.94)); border-radius: 26px; overflow: hidden; margin-bottom: 12px; box-shadow: 0 12px 36px rgba(0,0,0,0.06), 0 3px 10px rgba(91,168,143,0.06); border: 1px solid rgba(91,168,143,0.08); cursor: pointer; transition: all 0.3s ease; position: relative; }
+    .dish-card:hover { transform: translateY(-3px); }
+    .dish-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--mint-light), var(--gold), var(--mint-light)); }
+    .dish-body { padding: 20px; position: relative; }
+    .dish-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+    .dish-badge { background: linear-gradient(145deg, var(--mint), var(--mint-dark)); color: var(--jade); padding: 5px 14px; border-radius: 16px; font-size: 11px; letter-spacing: 2px; }
+    .dish-heart { width: 32px; height: 32px; background: rgba(201,64,67,0.08); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; color: var(--cinnabar); }
+    .dish-name { font-size: 22px; color: var(--ink); letter-spacing: 4px; font-weight: 600; margin-bottom: 12px; }
+    .dish-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .dish-tag { display: flex; align-items: center; gap: 4px; background: rgba(91,168,143,0.1); padding: 5px 12px; border-radius: 14px; font-size: 11px; color: var(--mint-dark); }
+    .dish-reason { display: flex; align-items: flex-start; gap: 10px; background: rgba(201,169,97,0.08); padding: 12px 14px; border-radius: 14px; border-left: 4px solid var(--gold); }
+    .reason-icon { font-size: 16px; flex-shrink: 0; }
+    .reason-text { font-size: 12px; color: var(--ink-light); line-height: 1.6; }
+    .alt-card { background: linear-gradient(145deg, rgba(255,255,255,0.98), rgba(253,248,240,0.94)); border-radius: 20px; padding: 16px 18px; margin-bottom: 10px; display: flex; align-items: center; gap: 14px; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 2px 8px rgba(0,0,0,0.03); border: 1px solid rgba(91,168,143,0.06); }
+    .alt-card:hover { transform: translateX(5px); }
+    .alt-num { width: 28px; height: 28px; background: linear-gradient(145deg, var(--mint-light), var(--mint)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--jade); font-weight: 600; flex-shrink: 0; }
+    .alt-info { flex: 1; }
+    .alt-name { font-size: 15px; color: var(--ink); letter-spacing: 3px; }
+    .alt-meta { font-size: 11px; color: var(--ink-light); margin-top: 3px; }
+    .wheel-card { background: linear-gradient(145deg, rgba(255,255,255,0.98), rgba(253,248,240,0.94)); border-radius: 22px; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 14px rgba(0,0,0,0.04); border: 1px solid rgba(91,168,143,0.08); margin-top: 14px; }
+    .wheel-card:hover { transform: translateY(-2px); }
+    .wheel-left { display: flex; align-items: center; gap: 14px; }
+    .wheel-icon { width: 48px; height: 48px; background: linear-gradient(145deg, var(--gold-light), var(--gold)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 6px 16px rgba(201,169,97,0.25); animation: wheelSwing 2s ease-in-out infinite; }
+    @keyframes wheelSwing { 0%,100% { transform: rotate(-10deg); } 50% { transform: rotate(10deg); } }
+    .wheel-title { font-size: 15px; color: var(--mint-dark); letter-spacing: 3px; font-weight: 500; }
+    .wheel-sub { font-size: 11px; color: var(--ink-light); margin-top: 3px; }
+    .wheel-arrow { font-size: 22px; color: var(--mint); opacity: 0.35; }
+    .footer-deco { text-align: center; padding: 22px 0 16px; display: flex; align-items: center; justify-content: center; gap: 14px; }
+    .deco-leaf { font-size: 15px; opacity: 0.22; }
+    .deco-sep { width: 55px; height: 1px; background: linear-gradient(90deg, transparent, var(--mint-light), transparent); }
+    .deco-text { font-size: 10px; color: var(--mint); letter-spacing: 5px; opacity: 0.45; }
+    .tab-bar { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(145deg, rgba(255,255,255,0.98), rgba(253,248,240,0.98)); padding: 10px 20px 34px; display: flex; justify-content: space-around; box-shadow: 0 -4px 24px rgba(0,0,0,0.05); border-top: 1px solid rgba(91,168,143,0.1); z-index: 10; }
+    .tab-item { text-align: center; cursor: pointer; padding: 6px 22px; border-radius: 14px; transition: all 0.3s ease; }
+    .tab-item:active { transform: scale(0.95); }
+    .tab-item.active { background: rgba(91,168,143,0.1); }
+    .tab-icon { font-size: 26px; display: block; margin-bottom: 3px; }
+    .tab-label { font-size: 10px; color: var(--ink-light); letter-spacing: 1px; }
+    .tab-item.active .tab-label { color: var(--mint-dark); font-weight: 500; }
+    .fridge-wrap { padding: 18px 14px 100px; position: relative; z-index: 1; }
+    .page-head { text-align: center; padding: 10px 0 18px; }
+    .page-title { font-family: 'Ma Shan Zheng', cursive; font-size: 28px; color: var(--mint-dark); letter-spacing: 10px; }
+    .page-sub { font-size: 12px; color: var(--ink-light); letter-spacing: 3px; margin-top: 4px; }
+    .cate-card { background: linear-gradient(145deg, rgba(255,255,255,0.98), rgba(253,248,240,0.94)); border-radius: 24px; padding: 18px 16px; margin-bottom: 14px; box-shadow: 0 4px 18px rgba(0,0,0,0.04); border: 1px solid rgba(91,168,143,0.08); }
+    .cate-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .cate-name { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--mint-dark); letter-spacing: 3px; }
+    .cate-icon { font-size: 20px; }
+    .cate-count { font-size: 11px; color: var(--ink-light); opacity: 0.7; }
+    .ing-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+    .ing-tag { background: linear-gradient(145deg, rgba(255,255,255,0.92), rgba(253,248,240,0.88)); border-radius: 24px; padding: 12px 18px; font-size: 13px; color: var(--ink); cursor: pointer; transition: all 0.3s ease; border: 1px solid rgba(91,168,143,0.12); box-shadow: 0 2px 6px rgba(0,0,0,0.03); position: relative; }
+    .ing-tag:active { transform: scale(0.97); }
+    .ing-tag.selected { background: linear-gradient(145deg, var(--mint), var(--mint-dark)); color: var(--jade); border-color: var(--mint-dark); box-shadow: 0 4px 14px rgba(91,168,143,0.2); }
+    .ing-tag.expiring { border-color: rgba(201,64,67,0.3); }
+    .ing-tag.expiring::after { content: '临'; position: absolute; top: -7px; right: -7px; background: var(--cinnabar); color: var(--jade); font-size: 9px; padding: 2px 6px; border-radius: 10px; letter-spacing: 1px; }
+    .recipe-hero { height: 260px; background: linear-gradient(180deg, var(--mint-dark) 0%, var(--mint) 50%, var(--mint-pale) 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+    .hero-circle { position: absolute; width: 320px; height: 320px; border: 2px solid rgba(255,255,255,0.1); border-radius: 50%; animation: circleExpand 4s ease-out infinite; }
+    .hero-circle:nth-child(2) { animation-delay: 1.2s; } .hero-circle:nth-child(3) { animation-delay: 2.4s; }
+    @keyframes circleExpand { 0% { transform: scale(0.6); opacity: 0.4; } 100% { transform: scale(1.6); opacity: 0; } }
+    .back-btn { position: absolute; top: 14px; left: 14px; width: 40px; height: 40px; background: rgba(255,255,255,0.2); backdrop-filter: blur(12px); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; color: var(--jade); cursor: pointer; z-index: 10; transition: all 0.3s ease; }
+    .back-btn:hover { background: rgba(255,255,255,0.3); }
+    .hero-icon { font-size: 100px; position: relative; z-index: 1; animation: iconBob 3s ease-in-out infinite; }
+    @keyframes iconBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    .hero-name { font-family: 'Ma Shan Zheng', cursive; font-size: 28px; color: var(--jade); letter-spacing: 10px; position: relative; z-index: 1; text-shadow: 0 3px 12px rgba(0,0,0,0.15); }
+    .recipe-body { padding: 18px 14px 100px; margin-top: -24px; position: relative; z-index: 5; }
+    .info-card { background: linear-gradient(145deg, rgba(255,255,255,0.98), rgba(253,248,240,0.94)); border-radius: 24px; padding: 20px; margin-bottom: 14px; box-shadow: 0 10px 32px rgba(0,0,0,0.06); border: 1px solid rgba(91,168,143,0.08); }
+    .info-row { display: flex; justify-content: space-around; }
+    .info-item { text-align: center; }
+    .info-icon { font-size: 26px; margin-bottom: 8px; }
+    .info-val { font-size: 16px; color: var(--ink); font-weight: 600; letter-spacing: 1px; }
+    .info-label { font-size: 10px; color: var(--ink-light); margin-top: 5px; }
+    .section-head { font-size: 13px; color: var(--mint-dark); letter-spacing: 3px; margin: 20px 0 12px; display: flex; align-items: center; gap: 8px; }
+    .section-head::before { content: '◆'; font-size: 8px; }
+    .ing-item { display: flex; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid rgba(91,168,143,0.08); }
+    .ing-item:last-child { border-bottom: none; }
+    .ing-name { font-size: 14px; color: var(--ink); }
+    .ing-amount { font-size: 14px; color: var(--mint-dark); font-weight: 500; }
+    .step-row { display: flex; gap: 14px; margin-bottom: 14px; }
+    .step-num { width: 30px; height: 30px; background: linear-gradient(145deg, var(--mint), var(--mint-dark)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; color: var(--jade); font-weight: 600; flex-shrink: 0; }
+    .step-content { flex: 1; background: linear-gradient(145deg, rgba(255,255,255,0.97), rgba(253,248,240,0.92)); border-radius: 18px; padding: 16px 18px; font-size: 13px; color: var(--ink); line-height: 1.8; box-shadow: 0 4px 14px rgba(0,0,0,0.04); border: 1px solid rgba(91,168,143,0.06); }
+    .profile-wrap { padding: 18px 14px 100px; position: relative; z-index: 1; }
+    .profile-head { text-align: center; padding: 24px 0; background: linear-gradient(180deg, var(--mint-dark) 0%, var(--mint) 100%); margin: -18px -14px 0; position: relative; }
+    .profile-head::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--gold-light), var(--gold), var(--gold-light), transparent); }
+    .profile-avatar { width: 80px; height: 80px; background: linear-gradient(145deg, var(--gold-light), var(--gold)); border-radius: 50%; margin: 0 auto 14px; display: flex; align-items: center; justify-content: center; font-size: 40px; box-shadow: 0 10px 28px rgba(201,169,97,0.3), inset 0 3px 0 rgba(255,255,255,0.3); border: 4px solid rgba(255,255,255,0.3); }
+    .profile-name { font-size: 18px; color: var(--jade); letter-spacing: 5px; font-weight: 500; }
+    .profile-tag { font-size: 11px; color: rgba(250,253,251,0.7); margin-top: 4px; letter-spacing: 4px; }
+    .stats-block { background: linear-gradient(145deg, rgba(255,255,255,0.98), rgba(253,248,240,0.94)); border-radius: 24px; padding: 22px; margin: -50px 10px 20px; display: flex; justify-content: space-around; box-shadow: 0 12px 36px rgba(0,0,0,0.08); border: 1px solid rgba(91,168,143,0.08); position: relative; z-index: 5; }
+    .stat-lg { text-align: center; }
+    .stat-num-lg { font-size: 28px; font-weight: 600; color: var(--mint-dark); }
+    .stat-lbl-lg { font-size: 11px; color: var(--ink-light); margin-top: 5px; }
+    .menu-card { background: linear-gradient(145deg, rgba(255,255,255,0.98), rgba(253,248,240,0.94)); border-radius: 20px; padding: 18px 20px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 14px rgba(0,0,0,0.04); border: 1px solid rgba(91,168,143,0.06); }
+    .menu-card:hover { transform: translateX(5px); }
+    .menu-left { display: flex; align-items: center; gap: 16px; }
+    .menu-icon { width: 44px; height: 44px; background: linear-gradient(145deg, var(--mint-pale), #D8EBE3); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+    .menu-title { font-size: 15px; color: var(--ink); letter-spacing: 2px; }
+    .menu-arrow { font-size: 20px; color: var(--mint); opacity: 0.35; }
+    .collect-wrap { padding: 18px 14px 100px; position: relative; z-index: 1; }
+    .dish-item-card { background: linear-gradient(145deg, rgba(255,255,255,0.98), rgba(253,248,240,0.94)); border-radius: 22px; padding: 16px; margin-bottom: 12px; display: flex; gap: 14px; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 14px rgba(0,0,0,0.04); border: 1px solid rgba(91,168,143,0.08); }
+    .dish-item-card:hover { transform: translateY(-2px); }
+    .dish-item-icon { width: 80px; height: 80px; background: linear-gradient(145deg, var(--mint-pale), #D8EBE3); border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 40px; flex-shrink: 0; }
+    .dish-item-info { flex: 1; }
+    .dish-item-name { font-size: 16px; color: var(--ink); letter-spacing: 3px; font-weight: 500; }
+    .dish-item-meta { font-size: 11px; color: var(--ink-light); margin-top: 6px; }
+    .dish-item-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .dish-item-tag { background: rgba(91,168,143,0.1); padding: 3px 10px; border-radius: 10px; font-size: 10px; color: var(--mint-dark); }
+    .dish-item-heart { color: var(--cinnabar); font-size: 18px; }
+    .record-wrap { padding: 18px 14px 100px; position: relative; z-index: 1; }
+    .record-card { background: linear-gradient(145deg, rgba(255,255,255,0.98), rgba(253,248,240,0.94)); border-radius: 22px; padding: 16px; margin-bottom: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.04); border: 1px solid rgba(91,168,143,0.08); }
+    .record-date { font-size: 11px; color: var(--mint); letter-spacing: 2px; margin-bottom: 10px; }
+    .record-row { display: flex; gap: 12px; align-items: center; }
+    .record-icon { width: 56px; height: 56px; background: linear-gradient(145deg, var(--mint-pale), #D8EBE3); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 28px; flex-shrink: 0; }
+    .record-info { flex: 1; }
+    .record-name { font-size: 15px; color: var(--ink); letter-spacing: 2px; }
+    .record-satisfaction { display: flex; gap: 4px; margin-top: 6px; }
+    .star { font-size: 14px; color: var(--gold); }
+    .star.empty { opacity: 0.3; }
+  </style>
+</head>
+<body>
+  <div class="page-nav">
+    <button class="page-btn active" onclick="showPage('welcome')">欢迎页</button>
+    <button class="page-btn" onclick="showPage('step1')">引导1</button>
+    <button class="page-btn" onclick="showPage('step2')">引导2</button>
+    <button class="page-btn" onclick="showPage('step3')">引导3</button>
+    <button class="page-btn" onclick="showPage('home')">首页</button>
+    <button class="page-btn" onclick="showPage('fridge')">冰箱</button>
+    <button class="page-btn" onclick="showPage('recipe')">详情</button>
+    <button class="page-btn" onclick="showPage('profile')">我的</button>
+    <button class="page-btn" onclick="showPage('collect')">收藏</button>
+    <button class="page-btn" onclick="showPage('record')">记录</button>
+  </div>
+
+  <div class="phone">
+    <div class="status-bar"><span class="status-time">9:41</span></div>
+
+    <!-- 欢迎页 -->
+    <div class="page active" id="page-welcome">
+      <div class="bg-texture"></div>
+      <div class="fret-border fret-bottom"></div>
+      <span class="cloud-wrap cloud-1">☁️</span>
+      <span class="cloud-wrap cloud-2">☁️</span>
+      <span class="cloud-wrap cloud-3">☁️</span>
+      <div class="welcome-wrap">
+        <div class="logo-wrap">
+          <div class="logo-circle">
+            <div class="logo-ring ring-1"></div>
+            <div class="logo-ring ring-2"></div>
+            <div class="logo-ring ring-3"></div>
+            <div class="logo-center">
+              <svg class="logo-svg" viewBox="0 0 48 48" fill="none">
+                <path d="M24 4C12.95 4 4 12.95 4 24s8.95 20 20 20 20-8.95 20-20S35.05 4 24 4z" fill="#FAFDFB" opacity="0.2"/>
+                <path d="M14 28c0-2 1-4 3-5l8-6c1.5-1 3.5-1 5 0l8 6c2 1 3 3 3 5v4c0 4-3 7-7 7h-13c-4 0-7-3-7-7v-4z" stroke="#FAFDFB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                <path d="M17 24c0-1.5 1-3 3-3.5M30 24c0-1.5-1-3-3-3.5" stroke="#FAFDFB" stroke-width="2" stroke-linecap="round" fill="none"/>
+                <path d="M17 32h14" stroke="#FAFDFB" stroke-width="2" stroke-linecap="round" fill="none"/>
+              </svg>
+            </div>
+          </div>
+          <h1 class="brand-title">食安小栈</h1>
+          <p class="brand-sub">一箸知味 · 安享家厨</p>
+        </div>
+        <div class="poem-wrap">
+          <span class="poem-mark open">「</span>
+          <span class="poem-mark close">「</span>
+          <p class="poem-text">人间烟火气<br>最抚凡人心<br>好好吃饭<br>便是人间好时节</p>
+          <div class="plum-row"><span class="plum">✿</span><span class="plum">✿</span><span class="plum">✿</span></div>
+        </div>
+        <button class="btn-primary" onclick="showPage('step1')">开启美食之旅</button>
+      </div>
+    </div>
+
+    <!-- 引导1 -->
+    <div class="page" id="page-step1">
+      <div class="bg-texture"></div>
+      <span class="plum-sm plum-tr">✿</span>
+      <span class="plum-sm plum-bl">❀</span>
+      <div class="step-wrap">
+        <div class="step-nav">
+          <div class="step-group">
+            <div class="step-dot active"><span>壹</span></div>
+            <div class="step-line"></div>
+            <div class="step-dot"><span>贰</span></div>
+            <div class="step-line"></div>
+            <div class="step-dot"><span>叁</span></div>
+            <div class="step-line"></div>
+            <div class="step-dot"><span>肆</span></div>
+          </div>
+        </div>
+        <div class="step-header">
+          <p class="step-num-big">壹</p>
+          <h2 class="step-title">选择健康目标</h2>
+          <p class="step-desc">可多选，我们会为您匹配合适的菜谱</p>
+        </div>
+        <div class="option-grid">
+          <div class="option-card selected" onclick="toggleMulti(this)"><span class="check-mark">✓</span><span class="option-icon">🥗</span><p class="option-name">轻食</p><p class="option-desc">控制热量</p></div>
+          <div class="option-card" onclick="toggleMulti(this)"><span class="check-mark">✓</span><span class="option-icon">🍱</span><p class="option-name">均衡</p><p class="option-desc">营养搭配</p></div>
+          <div class="option-card" onclick="toggleMulti(this)"><span class="check-mark">✓</span><span class="option-icon">🍖</span><p class="option-name">饱腹</p><p class="option-desc">能量充沛</p></div>
+          <div class="option-card" onclick="toggleMulti(this)"><span class="check-mark">✓</span><span class="option-icon">💪</span><p class="option-name">增肌</p><p class="option-desc">高蛋白</p></div>
+        </div>
+      </div>
+      <div class="bottom-bar"><button class="btn-primary" onclick="showPage('step2')">下一步</button></div>
+    </div>
+
+    <!-- 引导2 -->
+    <div class="page" id="page-step2">
+      <div class="bg-texture"></div>
+      <span class="plum-sm plum-tr">✿</span>
+      <span class="plum-sm plum-bl">❀</span>
+      <div class="step-wrap">
+        <div class="step-nav">
+          <div class="step-group">
+            <div class="step-dot done"><span>壹</span></div>
+            <div class="step-line active"></div>
+            <div class="step-dot active"><span>贰</span></div>
+            <div class="step-line"></div>
+            <div class="step-dot"><span>叁</span></div>
+            <div class="step-line"></div>
+            <div class="step-dot"><span>肆</span></div>
+          </div>
+        </div>
+        <div class="step-header">
+          <p class="step-num-big">贰</p>
+          <h2 class="step-title">设置忌口</h2>
+          <p class="step-desc">选择不能吃的食材（可多选）</p>
+        </div>
+        <div class="option-grid">
+          <div class="option-card selected" onclick="toggleMulti(this)"><span class="check-mark">✓</span><span class="option-icon">✓</span><p class="option-name">无忌口</p><p class="option-desc">不限制</p></div>
+          <div class="option-card" onclick="toggleMulti(this)"><span class="check-mark">✓</span><span class="option-icon">🥛</span><p class="option-name">乳制品</p><p class="option-desc">牛奶奶酪</p></div>
+          <div class="option-card" onclick="toggleMulti(this)"><span class="check-mark">✓</span><span class="option-icon">🥜</span><p class="option-name">坚果</p><p class="option-desc">花生杏仁</p></div>
+          <div class="option-card" onclick="toggleMulti(this)"><span class="check-mark">✓</span><span class="option-icon">🦐</span><p class="option-name">海鲜</p><p class="option-desc">虾蟹鱼</p></div>
+          <div class="option-card" onclick="toggleMulti(this)"><span class="check-mark">✓</span><span class="option-icon">🌾</span><p class="option-name">麸质</p><p class="option-desc">小麦大麦</p></div>
+          <div class="option-card" onclick="toggleMulti(this)"><span class="check-mark">✓</span><span class="option-icon">🥚</span><p class="option-name">鸡蛋</p><p class="option-desc">过敏</p></div>
+        </div>
+      </div>
+      <div class="bottom-bar"><button class="btn-primary" onclick="showPage('step3')">下一步</button></div>
+    </div>
+
+    <!-- 引导3 -->
+    <div class="page" id="page-step3">
+      <div class="bg-texture"></div>
+      <span class="plum-sm plum-tr">✿</span>
+      <span class="plum-sm plum-bl">❀</span>
+      <div class="step-wrap">
+        <div class="step-nav">
+          <div class="step-group">
+            <div class="step-dot done"><span>壹</span></div>
+            <div class="step-line active"></div>
+            <div class="step-dot done"><span>贰</span></div>
+            <div class="step-line active"></div>
+            <div class="step-dot active"><span>叁</span></div>
+            <div class="step-line"></div>
+            <div class="step-dot"><span>肆</span></div>
+          </div>
+        </div>
+        <div class="step-header">
+          <p class="step-num-big">叁</p>
+          <h2 class="step-title">选择厨具</h2>
+          <p class="step-desc">告诉我们您有哪些厨具（可多选）</p>
+        </div>
+        <div class="option-grid">
+          <div class="option-card selected" onclick="toggleMulti(this)"><span class="check-mark">✓</span><span class="option-icon">🍳</span><p class="option-name">炒锅</p><p class="option-desc">日常炒菜</p></div>
+          <div class="option-card selected" onclick="toggleMulti(this)"><span class="check-mark">✓</span><span class="option-icon">🍚</span><p class="option-name">电饭煲</p><p class="option-desc">煮饭煲汤</p></div>
+          <div class="option-card" onclick="toggleMulti(this)"><span class="check-mark">✓</span><span class="option-icon">🥘</span><p class="option-name">平底锅</p><p class="option-desc">煎蛋烙饼</p></div>
+          <div class="option-card" onclick="toggleMulti(this)"><span class="check-mark">✓</span><span class="option-icon">🥣</span><p class="option-name">砂锅</p><p class="option-desc">炖汤煲仔</p></div>
+          <div class="option-card" onclick="toggleMulti(this)"><span class="check-mark">✓</span><span class="option-icon">⚡</span><p class="option-name">微波炉</p><p class="option-desc">快速加热</p></div>
+          <div class="option-card" onclick="toggleMulti(this)"><span class="check-mark">✓</span><span class="option-icon">🫕</span><p class="option-name">空气炸锅</p><p class="option-desc">无油炸制</p></div>
+        </div>
+      </div>
+      <div class="bottom-bar"><button class="btn-primary" onclick="showPage('home')">开始使用</button></div>
+    </div>
+
+    <!-- 首页 -->
+    <div class="page" id="page-home">
+      <div class="bg-texture"></div>
+      <div class="home-wrap">
+        <div class="home-header"><h1 class="home-title">食安小栈</h1><p class="home-sub">一箸知味 · 安享家厨</p></div>
+        <div class="greet-card">
+          <span class="greet-mark">「</span>
+          <p class="greet-date">2026年6月22日</p>
+          <p class="greet-lunar">壬寅年五月十七</p>
+          <h2 class="greet-title">晚餐推荐</h2>
+          <p class="greet-question">今晚<span class="char">吃</span>什么</p>
+        </div>
+        <div class="stats-row">
+          <div class="stat-item"><div class="stat-icon mint">🧊</div><p class="stat-num">12</p><p class="stat-label">冰箱食材</p></div>
+          <div class="stat-item"><div class="stat-icon ruby">🔥</div><p class="stat-num">5</p><p class="stat-label">连续做饭</p></div>
+          <div class="stat-item"><div class="stat-icon gold">⭐</div><p class="stat-num">8</p><p class="stat-label">收藏菜谱</p></div>
+        </div>
+        <div class="select-block">
+          <div class="block-title">餐次</div>
+          <div class="pill-group">
+            <div class="pill-btn" onclick="selectPill(this)"><span class="pill-icon">🌅</span><span class="pill-text">早餐</span></div>
+            <div class="pill-btn selected" onclick="selectPill(this)"><span class="pill-icon">☀️</span><span class="pill-text">午餐</span></div>
+            <div class="pill-btn" onclick="selectPill(this)"><span class="pill-icon">🌙</span><span class="pill-text">晚餐</span></div>
+          </div>
+        </div>
+        <div class="select-block">
+          <div class="block-title">人数</div>
+          <div class="people-group">
+            <div class="people-btn" onclick="selectPeople(this)"><span class="people-num">壹</span><span class="people-label">人</span></div>
+            <div class="people-btn selected" onclick="selectPeople(this)"><span class="people-num">贰</span><span class="people-label">人</span></div>
+            <div class="people-btn" onclick="selectPeople(this)"><span class="people-num">叁</span><span class="people-label">人</span></div>
+            <div class="people-btn" onclick="selectPeople(this)"><span class="people-num">肆</span><span class="people-label">人</span></div>
+          </div>
+        </div>
+        <div class="rec-zone">
+          <div class="steam-box">
+            <div class="steam-line"></div><div class="steam-line"></div><div class="steam-line"></div>
+            <div class="ripple-wrap"><div class="ripple-circle"></div><div class="ripple-circle"></div><div class="ripple-circle"></div></div>
+          </div>
+          <button class="rec-btn" onclick="showPage('recipe')">开始推荐</button>
+        </div>
+        <div class="dish-card" onclick="showPage('recipe')">
+          <div class="dish-body">
+            <div class="dish-top"><span class="dish-badge">主推</span><span class="dish-heart">♡</span></div>
+            <h3 class="dish-name">蒜蓉西兰花</h3>
+            <div class="dish-tags"><span class="dish-tag">⏱ 15分钟</span><span class="dish-tag">🔥 简单</span><span class="dish-tag">🍳 炒锅</span></div>
+            <div class="dish-reason"><span class="reason-icon">💡</span><p class="reason-text">临期西兰花优先使用，高纤维低热量，完美匹配轻食目标</p></div>
+          </div>
+        </div>
+        <div class="alt-card"><span class="alt-num">1</span><div class="alt-info"><p class="alt-name">番茄炒蛋</p><p class="alt-meta">20分钟 · 简单 · 炒锅</p></div></div>
+        <div class="alt-card"><span class="alt-num">2</span><div class="alt-info"><p class="alt-name">清炒时蔬</p><p class="alt-meta">10分钟 · 简单 · 炒锅</p></div></div>
+        <div class="wheel-card">
+          <div class="wheel-left"><div class="wheel-icon">🎡</div><div><p class="wheel-title">转盘选菜</p><p class="wheel-sub">选择困难？让命运决定</p></div></div>
+          <span class="wheel-arrow">›</span>
+        </div>
+        <div class="footer-deco"><span class="deco-leaf">🍃</span><div class="deco-sep"></div><span class="deco-text">好好吃饭</span><div class="deco-sep"></div><span class="deco-leaf">🍃</span></div>
+      </div>
+      <nav class="tab-bar">
+        <div class="tab-item active"><span class="tab-icon">🏠</span><span class="tab-label">首页</span></div>
+        <div class="tab-item" onclick="showPage('fridge')"><span class="tab-icon">🧊</span><span class="tab-label">冰箱</span></div>
+        <div class="tab-item" onclick="showPage('profile')"><span class="tab-icon">👤</span><span class="tab-label">我的</span></div>
+      </nav>
+    </div>
+
+    <!-- 冰箱 -->
+    <div class="page" id="page-fridge">
+      <div class="bg-texture"></div>
+      <div class="fridge-wrap">
+        <div class="page-head"><h1 class="page-title">我的冰箱</h1><p class="page-sub">勾选现有食材</p></div>
+        <div class="cate-card">
+          <div class="cate-head"><span class="cate-name"><span class="cate-icon">🥬</span> 蔬菜类</span><span class="cate-count">已选 4/12</span></div>
+          <div class="ing-grid">
+            <span class="ing-tag selected" onclick="toggleTag(this)">西兰花</span>
+            <span class="ing-tag selected expiring" onclick="toggleTag(this)">番茄</span>
+            <span class="ing-tag selected" onclick="toggleTag(this)">黄瓜</span>
+            <span class="ing-tag selected" onclick="toggleTag(this)">土豆</span>
+            <span class="ing-tag" onclick="toggleTag(this)">胡萝卜</span>
+            <span class="ing-tag" onclick="toggleTag(this)">青椒</span>
+            <span class="ing-tag" onclick="toggleTag(this)">洋葱</span>
+            <span class="ing-tag" onclick="toggleTag(this)">生菜</span>
+          </div>
+        </div>
+        <div class="cate-card">
+          <div class="cate-head"><span class="cate-name"><span class="cate-icon">🥩</span> 肉类</span><span class="cate-count">已选 2/6</span></div>
+          <div class="ing-grid">
+            <span class="ing-tag selected" onclick="toggleTag(this)">鸡蛋</span>
+            <span class="ing-tag selected" onclick="toggleTag(this)">鸡胸肉</span>
+            <span class="ing-tag" onclick="toggleTag(this)">猪肉</span>
+            <span class="ing-tag" onclick="toggleTag(this)">牛肉</span>
+            <span class="ing-tag" onclick="toggleTag(this)">虾仁</span>
+            <span class="ing-tag" onclick="toggleTag(this)">鱼片</span>
+          </div>
+        </div>
+        <div class="cate-card">
+          <div class="cate-head"><span class="cate-name"><span class="cate-icon">🍚</span> 主食类</span><span class="cate-count">已选 1/5</span></div>
+          <div class="ing-grid">
+            <span class="ing-tag selected" onclick="toggleTag(this)">大米</span>
+            <span class="ing-tag" onclick="toggleTag(this)">面条</span>
+            <span class="ing-tag" onclick="toggleTag(this)">馒头</span>
+            <span class="ing-tag" onclick="toggleTag(this)">面包</span>
+            <span class="ing-tag" onclick="toggleTag(this)">饺子</span>
+          </div>
+        </div>
+      </div>
+      <nav class="tab-bar">
+        <div class="tab-item" onclick="showPage('home')"><span class="tab-icon">🏠</span><span class="tab-label">首页</span></div>
+        <div class="tab-item active"><span class="tab-icon">🧊</span><span class="tab-label">冰箱</span></div>
+        <div class="tab-item" onclick="showPage('profile')"><span class="tab-icon">👤</span><span class="tab-label">我的</span></div>
+      </nav>
+    </div>
+
+    <!-- 菜谱详情 -->
+    <div class="page" id="page-recipe">
+      <div class="recipe-hero">
+        <div class="hero-circle"></div><div class="hero-circle"></div><div class="hero-circle"></div>
+        <div class="back-btn" onclick="showPage('home')">‹</div>
+        <span class="hero-icon">🥦</span>
+        <h2 class="hero-name">蒜蓉西兰花</h2>
+      </div>
+      <div class="recipe-body">
+        <div class="info-card">
+          <div class="info-row">
+            <div class="info-item"><div class="info-icon">⏱</div><div class="info-val">15分钟</div><div class="info-label">总耗时</div></div>
+            <div class="info-item"><div class="info-icon">🔥</div><div class="info-val">简单</div><div class="info-label">难度</div></div>
+            <div class="info-item"><div class="info-icon">👥</div><div class="info-val">2人份</div><div class="info-label">份量</div></div>
+          </div>
+        </div>
+        <div class="section-head">所需食材</div>
+        <div class="info-card">
+          <div class="ing-item"><span class="ing-name">西兰花</span><span class="ing-amount">1颗</span></div>
+          <div class="ing-item"><span class="ing-name">大蒜</span><span class="ing-amount">4瓣</span></div>
+          <div class="ing-item"><span class="ing-name">食用油</span><span class="ing-amount">适量</span></div>
+          <div class="ing-item"><span class="ing-name">盐</span><span class="ing-amount">少许</span></div>
+        </div>
+        <div class="section-head">烹饪步骤</div>
+        <div class="step-row"><div class="step-num">1</div><div class="step-content">西兰花洗净，切成小朵，用淡盐水浸泡10分钟后捞出沥干。</div></div>
+        <div class="step-row"><div class="step-num">2</div><div class="step-content">大蒜去皮，切成蒜末备用。</div></div>
+        <div class="step-row"><div class="step-num">3</div><div class="step-content">锅中加水烧开，放入西兰花焯水1分钟，捞出沥干。</div></div>
+        <div class="step-row"><div class="step-num">4</div><div class="step-content">热锅凉油，放入蒜末小火炒香，注意不要炒糊。</div></div>
+        <div class="step-row"><div class="step-num">5</div><div class="step-content">放入西兰花大火快速翻炒，加少许盐调味即可出锅。</div></div>
+      </div>
+    </div>
+
+    <!-- 我的 -->
+    <div class="page" id="page-profile">
+      <div class="bg-texture"></div>
+      <div class="profile-wrap">
+        <div class="profile-head">
+          <div class="profile-avatar">👨‍🍳</div>
+          <h3 class="profile-name">美食达人</h3>
+          <p class="profile-tag">一箸知味 · 安享家厨</p>
+        </div>
+        <div class="stats-block">
+          <div class="stat-lg"><div class="stat-num-lg">28</div><div class="stat-lbl-lg">做饭记录</div></div>
+          <div class="stat-lg"><div class="stat-num-lg">5</div><div class="stat-lbl-lg">连续天数</div></div>
+          <div class="stat-lg"><div class="stat-num-lg">12</div><div class="stat-lbl-lg">收藏菜谱</div></div>
+        </div>
+        <div class="menu-card" onclick="showPage('record')"><div class="menu-left"><div class="menu-icon">📋</div><span class="menu-title">做饭记录</span></div><span class="menu-arrow">›</span></div>
+        <div class="menu-card" onclick="showPage('collect')"><div class="menu-left"><div class="menu-icon">⭐</div><span class="menu-title">我的收藏</span></div><span class="menu-arrow">›</span></div>
+        <div class="menu-card"><div class="menu-left"><div class="menu-icon">⚙️</div><span class="menu-title">偏好设置</span></div><span class="menu-arrow">›</span></div>
+        <div class="menu-card"><div class="menu-left"><div class="menu-icon">❓</div><span class="menu-title">帮助与反馈</span></div><span class="menu-arrow">›</span></div>
+      </div>
+      <nav class="tab-bar">
+        <div class="tab-item" onclick="showPage('home')"><span class="tab-icon">🏠</span><span class="tab-label">首页</span></div>
+        <div class="tab-item" onclick="showPage('fridge')"><span class="tab-icon">🧊</span><span class="tab-label">冰箱</span></div>
+        <div class="tab-item active"><span class="tab-icon">👤</span><span class="tab-label">我的</span></div>
+      </nav>
+    </div>
+
+    <!-- 收藏 -->
+    <div class="page" id="page-collect">
+      <div class="bg-texture"></div>
+      <div class="collect-wrap">
+        <div class="page-head"><h1 class="page-title">我的收藏</h1><p class="page-sub">共 12 道菜谱</p></div>
+        <div class="dish-item-card" onclick="showPage('recipe')"><div class="dish-item-icon">🥦</div><div class="dish-item-info"><p class="dish-item-name">蒜蓉西兰花</p><p class="dish-item-meta">15分钟 · 简单 · 2人份</p><div class="dish-item-tags"><span class="dish-item-tag">轻食</span><span class="dish-item-tag">高纤维</span></div></div><span class="dish-item-heart">♥</span></div>
+        <div class="dish-item-card" onclick="showPage('recipe')"><div class="dish-item-icon">🍳</div><div class="dish-item-info"><p class="dish-item-name">番茄炒蛋</p><p class="dish-item-meta">20分钟 · 简单 · 2人份</p><div class="dish-item-tags"><span class="dish-item-tag">家常</span><span class="dish-item-tag">下饭</span></div></div><span class="dish-item-heart">♥</span></div>
+        <div class="dish-item-card" onclick="showPage('recipe')"><div class="dish-item-icon">🥕</div><div class="dish-item-info"><p class="dish-item-name">清炒时蔬</p><p class="dish-item-meta">10分钟 · 简单 · 2人份</p><div class="dish-item-tags"><span class="dish-item-tag">清淡</span><span class="dish-item-tag">健康</span></div></div><span class="dish-item-heart">♥</span></div>
+      </div>
+      <nav class="tab-bar">
+        <div class="tab-item" onclick="showPage('home')"><span class="tab-icon">🏠</span><span class="tab-label">首页</span></div>
+        <div class="tab-item" onclick="showPage('fridge')"><span class="tab-icon">🧊</span><span class="tab-label">冰箱</span></div>
+        <div class="tab-item" onclick="showPage('profile')"><span class="tab-icon">👤</span><span class="tab-label">我的</span></div>
+      </nav>
+    </div>
+
+    <!-- 做饭记录 -->
+    <div class="page" id="page-record">
+      <div class="bg-texture"></div>
+      <div class="record-wrap">
+        <div class="page-head"><h1 class="page-title">做饭记录</h1><p class="page-sub">共 28 条记录</p></div>
+        <div class="record-card">
+          <p class="record-date">2026年6月22日 午餐</p>
+          <div class="record-row"><div class="record-icon">🥦</div><div class="record-info"><p class="record-name">蒜蓉西兰花</p><div class="record-satisfaction"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div></div></div>
+        </div>
+        <div class="record-card">
+          <p class="record-date">2026年6月21日 晚餐</p>
+          <div class="record-row"><div class="record-icon">🍳</div><div class="record-info"><p class="record-name">番茄炒蛋</p><div class="record-satisfaction"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star empty">★</span></div></div></div>
+        </div>
+        <div class="record-card">
+          <p class="record-date">2026年6月20日 午餐</p>
+          <div class="record-row"><div class="record-icon">🥕</div><div class="record-info"><p class="record-name">清炒时蔬</p><div class="record-satisfaction"><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span></div></div></div>
+        </div>
+      </div>
+      <nav class="tab-bar">
+        <div class="tab-item" onclick="showPage('home')"><span class="tab-icon">🏠</span><span class="tab-label">首页</span></div>
+        <div class="tab-item" onclick="showPage('fridge')"><span class="tab-icon">🧊</span><span class="tab-label">冰箱</span></div>
+        <div class="tab-item" onclick="showPage('profile')"><span class="tab-icon">👤</span><span class="tab-label">我的</span></div>
+      </nav>
+    </div>
+  </div>
+
+  <script>
+    function toggleMulti(el) {
+      var name = el.querySelector('.option-name').textContent;
+      if (name === '无忌口') {
+        var siblings = el.parentElement.querySelectorAll('.option-card');
+        for (var i = 0; i < siblings.length; i++) siblings[i].classList.remove('selected');
+        el.classList.add('selected');
+      } else {
+        var noRes = el.parentElement.querySelector('.option-card:first-child');
+        if (noRes) noRes.classList.remove('selected');
+        el.classList.toggle('selected');
+      }
+    }
+    function showPage(page) {
+      var pages = document.querySelectorAll('.page');
+      for (var i = 0; i < pages.length; i++) pages[i].classList.remove('active');
+      document.getElementById('page-' + page).classList.add('active');
+      var labels = ['欢迎页', '引导1', '引导2', '引导3', '首页', '冰箱', '详情', '我的', '收藏', '记录'];
+      var btns = document.querySelectorAll('.page-btn');
+      for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+      btns[labels.indexOf(page === 'step1' ? '引导1' : page === 'step2' ? '引导2' : page === 'step3' ? '引导3' : page === 'welcome' ? '欢迎页' : page === 'home' ? '首页' : page === 'fridge' ? '冰箱' : page === 'recipe' ? '详情' : page === 'profile' ? '我的' : page === 'collect' ? '收藏' : '记录')].classList.add('active');
+    }
+    function selectPill(el) {
+      var siblings = el.parentElement.querySelectorAll('.pill-btn');
+      for (var i = 0; i < siblings.length; i++) siblings[i].classList.remove('selected');
+      el.classList.add('selected');
+    }
+    function selectPeople(el) {
+      var btns = document.querySelectorAll('.people-btn');
+      for (var i = 0; i < btns.length; i++) btns[i].classList.remove('selected');
+      el.classList.add('selected');
+    }
+    function toggleTag(el) { el.classList.toggle('selected'); }
+  </script>
+</body>
+</html>

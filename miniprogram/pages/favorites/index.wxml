@@ -1,0 +1,50 @@
+<!-- 收藏页 -->
+<view class="page">
+  <view class="status-bar"></view>
+  <view class="top-bar">
+    <view class="bamboo-node"></view>
+    <view class="bamboo-segment"></view>
+    <view class="bamboo-node"></view>
+  </view>
+
+  <view class="navbar">
+    <view class="nav-back" bindtap="goBack">
+      <text class="back-icon">‹</text>
+    </view>
+    <view class="nav-title">我的收藏</view>
+    <view class="nav-placeholder"></view>
+  </view>
+
+  <scroll-view class="content" scroll-y>
+    <view class="list" wx:if="{{favorites.length > 0}}">
+      <view
+        class="fav-card"
+        wx:for="{{favorites}}"
+        wx:key="_id"
+        bindtap="goToRecipe"
+        data-id="{{item.recipeId}}"
+        bindlongpress="removeFavorite"
+        data-idx="{{index}}"
+      >
+        <view class="fav-emoji">{{item.recipeEmoji || '🍽️'}}</view>
+        <view class="fav-info">
+          <view class="fav-name">{{item.recipeName || '菜谱'}}</view>
+          <view class="fav-meta">
+            <text class="fav-time">{{item.addedAtStr}}</text>
+          </view>
+        </view>
+        <text class="fav-arrow">›</text>
+      </view>
+    </view>
+
+    <view class="empty-state" wx:if="{{favorites.length === 0 && !loading}}">
+      <view class="empty-icon-wrap">
+        <text class="empty-icon">⭐</text>
+      </view>
+      <view class="empty-title">暂无收藏</view>
+      <view class="empty-sub">在菜谱详情页点击收藏来保存</view>
+    </view>
+
+    <view class="bottom-safe"></view>
+  </scroll-view>
+</view>

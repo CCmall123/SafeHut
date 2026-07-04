@@ -1,0 +1,278 @@
+<!-- 我的页 - 薄荷绿中国风 -->
+<view class="page">
+  <!-- 顶部状态栏占位 -->
+  <view class="status-bar"></view>
+  
+  <!-- 顶部竹节装饰 -->
+  <view class="top-bar">
+    <view class="bamboo-node"></view>
+    <view class="bamboo-segment"></view>
+    <view class="bamboo-node"></view>
+    <view class="bamboo-segment"></view>
+    <view class="bamboo-node"></view>
+  </view>
+
+  <!-- 导航栏 -->
+  <view class="navbar">
+    <view class="nav-content">
+      <view class="nav-left">
+        <view class="nav-title gradient-text">我的</view>
+        <view class="nav-sub">一箸知味 · 安享家厨</view>
+      </view>
+      <view class="nav-right">
+        <view class="weather-card">
+          <text class="weather-icon">🏠</text>
+          <view class="weather-info">
+            <text class="weather-temp">Safe</text>
+            <text class="weather-desc">数据隔离</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 主内容 -->
+  <scroll-view class="content" scroll-y>
+  
+    <!-- 个人信息卡片 -->
+    <view class="profile-card">
+      <view class="card-bg-circle"></view>
+
+      <view class="profile-main">
+        <view class="avatar-wrapper" bindtap="openEditSheet">
+          <view class="avatar-ring"></view>
+          <view class="avatar">
+            <image
+              wx:if="{{isLoggedIn && avatarUrl}}"
+              class="avatar-img"
+              src="{{avatarUrl}}"
+              mode="aspectFill"
+            ></image>
+            <text wx:elif="{{isLoggedIn}}" class="avatar-icon">🏠</text>
+            <text wx:else class="avatar-icon avatar-icon-login">👤</text>
+          </view>
+          <view class="avatar-badge" wx:if="{{isLoggedIn}}">
+            <text>VIP</text>
+          </view>
+        </view>
+
+        <view class="profile-info">
+          <view class="user-name" bindtap="openEditSheet">
+            {{isLoggedIn ? nickname : '点击登录'}}
+          </view>
+          <view class="user-slogan">好好吃饭 · 好好生活</view>
+          <view class="user-status">
+            <view class="status-pill">
+              <text class="status-dot"></text>
+              <text>{{isLoggedIn ? '数据隔离中 · 安全放心' : '登录后享受完整功能'}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 游客引导 -->
+    <view class="guest-guide-card" wx:if="{{!isLoggedIn}}">
+      <view class="guide-deco">🔒</view>
+      <view class="guide-title">登录后开启完整功能</view>
+      <view class="guide-list">
+        <view class="guide-item"><text class="guide-bullet">·</text>收藏菜谱 · 做饭记录</view>
+        <view class="guide-item"><text class="guide-bullet">·</text>健康档案 · 忌口设置</view>
+        <view class="guide-item"><text class="guide-bullet">·</text>数据云端保存 · 多端同步</view>
+      </view>
+      <view class="guide-btns">
+        <view class="guide-btn guide-btn-quick" bindtap="quickActivate">一键登录</view>
+        <view class="guide-btn guide-btn-profile" bindtap="openEditSheet">完善资料</view>
+      </view>
+    </view>
+
+    <!-- 统计数据 -->
+    <view class="stats-section" wx:if="{{isLoggedIn}}">
+      <view class="stats-card">
+        <view class="stat-item" bindtap="goToFavorites">
+          <view class="stat-icon gold">
+            <text>⭐</text>
+          </view>
+          <view class="stat-num">{{stats.favorites}}</view>
+          <view class="stat-label">收藏菜谱</view>
+        </view>
+        
+        <view class="stat-divider"></view>
+        
+        <view class="stat-item" bindtap="goToLogs">
+          <view class="stat-icon ruby">
+            <text>🔥</text>
+          </view>
+          <view class="stat-num">{{stats.cooked}}</view>
+          <view class="stat-label">做饭记录</view>
+        </view>
+        
+        <view class="stat-divider"></view>
+        
+        <view class="stat-item">
+          <view class="stat-icon mint">
+            <text>📅</text>
+          </view>
+          <view class="stat-num">{{stats.streak}}</view>
+          <view class="stat-label">连续天数</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 功能菜单 -->
+    <view class="menu-section" wx:if="{{isLoggedIn}}">
+      <view class="section-header">
+        <text class="section-title">我的功能</text>
+      </view>
+      
+      <view class="menu-card">
+        <view class="menu-item" bindtap="goToFavorites">
+          <view class="menu-left">
+            <view class="menu-icon gold">
+              <text>📚</text>
+            </view>
+            <view class="menu-info">
+              <view class="menu-title">我的收藏</view>
+              <view class="menu-sub">收藏的菜谱</view>
+            </view>
+          </view>
+          <view class="menu-right">
+            <view class="menu-badge" wx:if="{{stats.favorites > 0}}">{{stats.favorites}}</view>
+            <text class="menu-arrow">›</text>
+          </view>
+        </view>
+
+        <view class="menu-divider"></view>
+
+        <view class="menu-item" bindtap="goToLogs">
+          <view class="menu-left">
+            <view class="menu-icon ruby">
+              <text>📖</text>
+            </view>
+            <view class="menu-info">
+              <view class="menu-title">做饭记录</view>
+              <view class="menu-sub">历史做饭记录</view>
+            </view>
+          </view>
+          <view class="menu-right">
+            <text class="menu-arrow">›</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="menu-card">
+        <view class="menu-item" bindtap="goToSettings">
+          <view class="menu-left">
+            <view class="menu-icon mint">
+              <text>⚙️</text>
+            </view>
+            <view class="menu-info">
+              <view class="menu-title">档案设置</view>
+              <view class="menu-sub">健康目标、忌口、厨具</view>
+            </view>
+          </view>
+          <view class="menu-right">
+            <text class="menu-arrow">›</text>
+          </view>
+        </view>
+
+        <view class="menu-divider"></view>
+
+        <view class="menu-item" bindtap="goToAllergies">
+          <view class="menu-left">
+            <view class="menu-icon gold">
+              <text>⚠️</text>
+            </view>
+            <view class="menu-info">
+              <view class="menu-title">忌口与过敏</view>
+              <view class="menu-sub">不能吃的食材</view>
+            </view>
+          </view>
+          <view class="menu-right">
+            <text class="menu-arrow">›</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 其他操作 -->
+    <view class="action-section" wx:if="{{isLoggedIn}}">
+      <view class="menu-card">
+        <view class="menu-item danger" bindtap="switchAccount">
+          <view class="menu-left">
+            <view class="menu-icon ruby">
+              <text>🔄</text>
+            </view>
+            <view class="menu-info">
+              <view class="menu-title">切换账号</view>
+              <view class="menu-sub">退出当前身份</view>
+            </view>
+          </view>
+          <view class="menu-right">
+            <text class="menu-arrow">›</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 编辑头像昵称弹窗 -->
+    <view class="edit-sheet {{showEditSheet ? 'show' : ''}}" catchtap="cancelEdit">
+      <view class="edit-panel" catchtap="noop">
+        <view class="edit-title">{{isLoggedIn ? '编辑资料' : '微信登录'}}</view>
+
+        <!-- 头像预览 + 选择 -->
+        <view class="edit-avatar-row">
+          <view class="edit-avatar-preview">
+            <image
+              wx:if="{{editAvatarUrl}}"
+              src="{{editAvatarUrl}}"
+              mode="aspectFill"
+              class="edit-avatar-img"
+            ></image>
+            <text wx:else class="edit-avatar-placeholder">🏠</text>
+          </view>
+        </view>
+
+        <button
+          class="edit-btn choose-avatar-btn"
+          open-type="chooseAvatar"
+          bindchooseavatar="onChooseAvatar"
+        >选择微信头像</button>
+
+        <!-- 昵称 -->
+        <view class="edit-field">
+          <text class="edit-label">昵称</text>
+          <input
+            class="edit-input"
+            type="nickname"
+            placeholder="点击获取微信昵称"
+            value="{{editNickname}}"
+            maxlength="20"
+            bindinput="onNicknameInput"
+            bindblur="onNicknameInput"
+          ></input>
+        </view>
+
+        <!-- 保存/取消 -->
+        <view class="edit-actions">
+          <button class="edit-save-btn" bindtap="saveUserInfo">保存</button>
+          <button class="edit-cancel-btn" bindtap="cancelEdit">取消</button>
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部装饰 -->
+    <view class="footer-decoration">
+      <view class="deco-leaf left">☘</view>
+      <view class="deco-line"></view>
+      <text class="deco-text">· 食安小栈 ·</text>
+      <view class="deco-line"></view>
+      <view class="deco-leaf right">☘</view>
+    </view>
+
+    <!-- 版本信息 -->
+    <view class="version">SafeHut v1.0</view>
+
+    <view class="bottom-safe"></view>
+  </scroll-view>
+</view>

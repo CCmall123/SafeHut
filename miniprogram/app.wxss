@@ -1,0 +1,613 @@
+/* ===== 全局样式 - 中式美学 ===== */
+
+/* 页面基础 */
+page {
+  font-family: 'PingFang SC', 'Helvetica Neue', -apple-system, sans-serif;
+  background-color: #FDF8F0;
+  color: #2C2C2C;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+/* ===== CSS 变量 ===== */
+page {
+  --ink: #2C2C2C;
+  --ink-light: #5A5A5A;
+  --jade: #FAFDFB;
+  --cream: #FDF8F0;
+  --paper: #F5EFE6;
+  --mint: #5BA88F;
+  --mint-light: #8FCBB0;
+  --mint-dark: #3D8570;
+  --mint-pale: #E8F4EF;
+  --cinnabar: #C94043;
+  --gold: #C9A961;
+  --gold-light: #E8D4A8;
+  --gold-dark: #A08040;
+  --gold-pale: #F5EDD8;
+}
+
+/* ===== 薄荷绿色彩系统 ===== */
+/* 薄荷绿 - 主色 */
+.mint { color: #5BA88F; }
+.mint-light { color: #8FCBB0; }
+.mint-dark { color: #3D8570; }
+.mint-pale { color: #E8F4EF; }
+
+/* 玉白 - 背景 */
+.jade { color: #FAFDFB; }
+.jade-light { color: #F0F7F4; }
+.jade-dark { color: #E0EBE4; }
+
+/* 朱红 - 点缀 */
+.ruby { color: #C67B7B; }
+.ruby-light { color: #E8C8C8; }
+
+/* 金色 - 强调 */
+.gold { color: #C9A961; }
+.gold-light { color: #E8DCA8; }
+
+/* 墨色 - 文字 */
+.ink { color: #2C3E30; }
+.ink-light { color: #5A6B5C; }
+
+/* ===== 卡片 - 青瓷质感 ===== */
+.card {
+  background: linear-gradient(145deg, #FAFDFB, #F0F7F4);
+  border-radius: 24px;
+  padding: 20px;
+  box-shadow: 
+    0 8px 32px rgba(91, 168, 143, 0.08),
+    0 2px 8px rgba(91, 168, 143, 0.04);
+  margin-bottom: 16px;
+  border: 1px solid rgba(91, 168, 143, 0.12);
+}
+
+/* ===== 主按钮 - 薄荷绿 ===== */
+.btn-primary {
+  width: 100%;
+  padding: 18px;
+  background: linear-gradient(135deg, #5BA88F 0%, #4A9A80 100%);
+  color: #FAFDFB;
+  font-size: 17px;
+  border: none;
+  border-radius: 28px;
+  box-shadow: 
+    0 10px 32px rgba(91, 168, 143, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  letter-spacing: 8px;
+  font-family: 'KaiTi', 'STKaiti', serif;
+}
+
+.btn-primary:active {
+  opacity: 0.9;
+  transform: scale(0.98);
+}
+
+/* ===== 标题样式 - 印章感 ===== */
+.section-title {
+  font-size: 16px;
+  color: #2C3E30;
+  letter-spacing: 4px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  font-family: 'KaiTi', 'STKaiti', serif;
+}
+
+.section-title::before {
+  content: '◆';
+  font-size: 10px;
+  color: #5BA88F;
+}
+
+/* ===== 标签 - 薄荷系 ===== */
+.tag {
+  display: inline-block;
+  padding: 6px 14px;
+  background: rgba(91, 168, 143, 0.12);
+  color: #3D8570;
+  font-size: 12px;
+  border-radius: 14px;
+  margin-right: 10px;
+  margin-bottom: 6px;
+  letter-spacing: 1px;
+}
+
+.tag-ruby {
+  background: rgba(198, 123, 123, 0.12);
+  color: #C67B7B;
+}
+
+.tag-gold {
+  background: rgba(201, 169, 97, 0.12);
+  color: #A08040;
+}
+
+/* ===== 空状态 ===== */
+.empty-state {
+  text-align: center;
+  padding: 80px 24px;
+  color: #5A6B5C;
+}
+
+.empty-state .icon {
+  font-size: 72px;
+  margin-bottom: 20px;
+  opacity: 0.7;
+}
+
+.empty-state .text {
+  font-size: 16px;
+  letter-spacing: 3px;
+  color: #2C3E30;
+  font-family: 'KaiTi', 'STKaiti', serif;
+}
+
+/* ===== 装饰线 - 竹节感 ===== */
+.bamboo-line {
+  height: 2px;
+  background: linear-gradient(90deg, 
+    transparent 0%,
+    rgba(91, 168, 143, 0.2) 20%, 
+    rgba(91, 168, 143, 0.2) 80%, 
+    transparent 100%
+  );
+  margin: 24px 0;
+  border-radius: 1px;
+}
+
+/* ===== 水墨晕染背景 ===== */
+.mist-bg {
+  background: 
+    radial-gradient(ellipse 50% 40% at 20% 80%, rgba(91, 168, 143, 0.05) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 30% at 80% 20%, rgba(198, 123, 123, 0.03) 0%, transparent 50%),
+    linear-gradient(180deg, #F0F7F4 0%, #E8F1ED 100%);
+}
+
+/* ===== 高级光晕呼吸灯效果 ===== */
+.glow-breathe {
+  animation: glowBreathe 3s ease-in-out infinite;
+}
+
+@keyframes glowBreathe {
+  0%, 100% { 
+    box-shadow: 
+      0 0 20px rgba(91, 168, 143, 0.1),
+      0 0 40px rgba(91, 168, 143, 0.05);
+  }
+  50% { 
+    box-shadow: 
+      0 0 30px rgba(91, 168, 143, 0.2),
+      0 0 60px rgba(91, 168, 143, 0.1),
+      0 0 80px rgba(91, 168, 143, 0.05);
+  }
+}
+
+/* 金色光晕 */
+.glow-gold {
+  animation: glowGold 4s ease-in-out infinite;
+}
+
+@keyframes glowGold {
+  0%, 100% { 
+    box-shadow: 
+      0 0 15px rgba(201, 169, 97, 0.1),
+      0 0 30px rgba(201, 169, 97, 0.05);
+  }
+  50% { 
+    box-shadow: 
+      0 0 25px rgba(201, 169, 97, 0.2),
+      0 0 50px rgba(201, 169, 97, 0.1);
+  }
+}
+
+/* ===== 渐变文字 ===== */
+.gradient-text {
+  background: linear-gradient(135deg, #5BA88F 0%, #3D8570 50%, #5BA88F 100%);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradientShift 4s ease infinite;
+}
+
+.gradient-text-gold {
+  background: linear-gradient(135deg, #C9A961 0%, #E8DCA8 50%, #C9A961 100%);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradientShift 4s ease infinite;
+}
+
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* ===== 浮动微粒 ===== */
+.particles-container {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  top: 0;
+  left: 0;
+}
+
+.particle {
+  position: absolute;
+  border-radius: 50%;
+  background: #5BA88F;
+  opacity: 0.3;
+}
+
+.particle-1 {
+  width: 6px;
+  height: 6px;
+  top: 20%;
+  left: 10%;
+  animation: floatParticle1 8s ease-in-out infinite;
+}
+
+.particle-2 {
+  width: 4px;
+  height: 4px;
+  top: 60%;
+  left: 85%;
+  animation: floatParticle2 10s ease-in-out infinite;
+}
+
+.particle-3 {
+  width: 5px;
+  height: 5px;
+  top: 40%;
+  left: 90%;
+  animation: floatParticle3 12s ease-in-out infinite;
+}
+
+.particle-4 {
+  width: 3px;
+  height: 3px;
+  top: 75%;
+  left: 5%;
+  animation: floatParticle4 9s ease-in-out infinite;
+}
+
+.particle-5 {
+  width: 4px;
+  height: 4px;
+  top: 15%;
+  left: 80%;
+  animation: floatParticle5 11s ease-in-out infinite;
+}
+
+@keyframes floatParticle1 {
+  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.3; }
+  25% { transform: translate(20px, -30px) scale(1.2); opacity: 0.5; }
+  50% { transform: translate(40px, -15px) scale(0.8); opacity: 0.3; }
+  75% { transform: translate(10px, -40px) scale(1.1); opacity: 0.4; }
+}
+
+@keyframes floatParticle2 {
+  0%, 100% { transform: translate(0, 0); opacity: 0.25; }
+  33% { transform: translate(-30px, -40px); opacity: 0.4; }
+  66% { transform: translate(-15px, -20px); opacity: 0.2; }
+}
+
+@keyframes floatParticle3 {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); opacity: 0.2; }
+  50% { transform: translate(-25px, -35px) rotate(180deg); opacity: 0.35; }
+}
+
+@keyframes floatParticle4 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(35px, -25px) scale(1.3); }
+}
+
+@keyframes floatParticle5 {
+  0%, 100% { transform: translate(0, 0); opacity: 0.3; }
+  40% { transform: translate(-20px, -30px); opacity: 0.45; }
+  80% { transform: translate(-35px, -15px); opacity: 0.25; }
+}
+
+/* ===== 光效扫过动画 ===== */
+.shimmer-effect {
+  position: relative;
+  overflow: hidden;
+}
+
+.shimmer-effect::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.3),
+    transparent
+  );
+  animation: shimmerSweep 3s ease-in-out infinite;
+}
+
+@keyframes shimmerSweep {
+  0% { left: -100%; }
+  50%, 100% { left: 200%; }
+}
+
+/* ===== 边框流光 ===== */
+.border-flow {
+  position: relative;
+}
+
+.border-flow::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  background: linear-gradient(
+    45deg,
+    transparent 0%,
+    rgba(91, 168, 143, 0.3) 25%,
+    rgba(143, 203, 176, 0.5) 50%,
+    rgba(91, 168, 143, 0.3) 75%,
+    transparent 100%
+  );
+  background-size: 400% 400%;
+  border-radius: inherit;
+  z-index: -1;
+  animation: borderFlow 4s ease infinite;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.border-flow:hover::before {
+  opacity: 1;
+}
+
+.border-flow-active::before {
+  opacity: 1;
+}
+
+@keyframes borderFlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* ===== 3D卡片翻转效果 ===== */
+.card-3d {
+  transform-style: preserve-3d;
+  perspective: 1000px;
+}
+
+.card-3d-inner {
+  transition: transform 0.6s;
+  transform-style: preserve-3d;
+}
+
+.card-3d:hover .card-3d-inner {
+  transform: rotateY(5deg) rotateX(2deg);
+}
+
+/* ===== 阴影悬浮效果 ===== */
+.shadow-lift {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.shadow-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 
+    0 16px 48px rgba(91, 168, 143, 0.15),
+    0 8px 24px rgba(91, 168, 143, 0.1);
+}
+
+/* ===== 按钮脉冲效果 ===== */
+.pulse-ring {
+  position: relative;
+}
+
+.pulse-ring::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: inherit;
+  transform: translate(-50%, -50%);
+  animation: pulseRing 2s ease-out infinite;
+  z-index: -1;
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.5;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.5);
+    opacity: 0;
+  }
+}
+
+/* ===== 装饰角标动画 ===== */
+.badge-pulse {
+  animation: badgePulse 2s ease-in-out infinite;
+}
+
+@keyframes badgePulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+/* ===== 环形进度动画 ===== */
+.ring-progress {
+  stroke-dasharray: 251;
+  stroke-dashoffset: 251;
+  animation: ringDraw 2s ease-out forwards;
+}
+
+@keyframes ringDraw {
+  to { stroke-dashoffset: 0; }
+}
+
+/* ===== 星星闪烁 ===== */
+.star-twinkle {
+  animation: starTwinkle 2s ease-in-out infinite;
+}
+
+@keyframes starTwinkle {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(0.9); }
+}
+
+/* ===== 食物分隔线 ===== */
+.food-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 24px 0;
+}
+
+.food-divider::before,
+.food-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(91, 168, 143, 0.15), transparent);
+}
+
+.food-divider .icon {
+  font-size: 14px;
+  opacity: 0.4;
+}
+
+/* ===== 美食卡片角标 ===== */
+.card-badge-food {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(135deg, #5BA88F, #4A9A80);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  box-shadow: 0 4px 12px rgba(91, 168, 143, 0.3);
+  animation: badgeFloat 3s ease-in-out infinite;
+}
+
+@keyframes badgeFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+/* ===== 步骤完成标记 ===== */
+.step-check {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #5BA88F, #4A9A80);
+  color: #FAFDFB;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  box-shadow: 0 2px 8px rgba(91, 168, 143, 0.3);
+}
+
+/* ===== 渐变背景卡片 ===== */
+.gradient-card {
+  position: relative;
+  background: linear-gradient(145deg, #FAFDFB, #F0F7F4);
+  border-radius: 28px;
+  overflow: hidden;
+}
+
+.gradient-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, 
+    transparent, 
+    rgba(255, 255, 255, 0.8), 
+    transparent
+  );
+}
+
+.gradient-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 60%;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(91, 168, 143, 0.03)
+  );
+  pointer-events: none;
+}
+
+/* ===== 玻璃态效果 ===== */
+.glass-effect {
+  background: rgba(250, 253, 251, 0.8);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(91, 168, 143, 0.1);
+}
+
+/* ===== 装饰性食物小图标 ===== */
+.food-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin: 0 4px;
+}
+
+.food-dot.mint { background: #5BA88F; }
+.food-dot.gold { background: #C9A961; }
+.food-dot.ruby { background: #C67B7B; }
+
+/* ===== 进度食物图标 ===== */
+.progress-food {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.progress-food .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(91, 168, 143, 0.2);
+  transition: all 0.3s;
+}
+
+.progress-food .dot.active {
+  background: #5BA88F;
+  box-shadow: 0 2px 8px rgba(91, 168, 143, 0.4);
+}
+
+.progress-food .dot.done {
+  background: #5BA88F;
+}

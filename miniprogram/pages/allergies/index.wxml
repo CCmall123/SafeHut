@@ -1,0 +1,76 @@
+<!-- 忌口与过敏页 -->
+<view class="page">
+  <view class="status-bar"></view>
+  <view class="top-bar">
+    <view class="bamboo-node"></view>
+    <view class="bamboo-segment"></view>
+    <view class="bamboo-node"></view>
+  </view>
+
+  <view class="navbar">
+    <view class="nav-back" bindtap="goBack">
+      <text class="back-icon">‹</text>
+    </view>
+    <view class="nav-title">忌口与过敏</view>
+    <view class="nav-placeholder"></view>
+  </view>
+
+  <scroll-view class="content" scroll-y>
+    <view class="tip-card">
+      <text class="tip-icon">💡</text>
+      <text class="tip-text">添加不能吃或过敏的食材，系统推荐时会自动过滤</text>
+    </view>
+
+    <view class="section-title">已添加</view>
+
+    <view class="tag-list" wx:if="{{allergies.length > 0}}">
+      <view
+        class="tag-chip"
+        wx:for="{{allergies}}"
+        wx:key="*this"
+        bindtap="removeAllergy"
+        data-item="{{item}}"
+      >
+        <text class="tag-name">{{item}}</text>
+        <text class="tag-del">×</text>
+      </view>
+    </view>
+
+    <view class="empty-tags" wx:if="{{allergies.length === 0}}">
+      <text class="empty-hint">暂无忌口</text>
+    </view>
+
+    <view class="section-title" style="margin-top: 24px;">快速添加</view>
+
+    <view class="quick-list">
+      <view
+        class="quick-item-wrap"
+        wx:for="{{quickAllergies}}"
+        wx:key="*this"
+        data-item="{{item}}"
+        bindtap="toggleAllergy"
+      >
+        <view class="quick-item {{addedSet[item] ? 'added' : ''}}">
+          <text class="quick-name">{{item}}</text>
+          <text class="quick-check" wx:if="{{addedSet[item]}}">✓</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="custom-section">
+      <view class="section-title">自定义添加</view>
+      <view class="custom-form">
+        <input
+          class="custom-input"
+          placeholder="输入食材名称"
+          confirm-type="done"
+          bindconfirm="addCustom"
+          bindinput="onCustomInput"
+        />
+        <button class="btn-add" bindtap="addCustom">添加</button>
+      </view>
+    </view>
+
+    <view class="bottom-safe"></view>
+  </scroll-view>
+</view>

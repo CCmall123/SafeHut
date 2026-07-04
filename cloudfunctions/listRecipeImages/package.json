@@ -1,0 +1,9 @@
+{
+  "name": "listRecipeImages",
+  "version": "1.0.0",
+  "description": "列出云存储中 recipe-images 目录下的所有文件",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
