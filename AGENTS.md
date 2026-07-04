@@ -396,6 +396,34 @@ return { success: false, errMsg: '可读的错误说明' };
 - 用户私有数据规则应包含类似 `"doc._openid == auth.openid"` 的约束。
 - 前端直连的写操作，必须在规则中限定可写字段；敏感字段（角色、余额等）仅云函数可写。
 
+**`recipes` 集合推荐安全规则**（按 §6.5 的 source 语义）：
+
+```json
+{
+  "read": true,                                  // 所有登录用户可读（前端只读）
+  "write": "doc.source == 'system' ? false : (doc._openid == auth.openid && get('database.recipes.$.source') == 'user_created')"
+  // 简化版：仅允许改 user_created + 自己的菜；系统菜禁止前端写
+}
+```
+
+**`user_fridge` 集合推荐安全规则**：
+
+```json
+{
+  "read": "doc._openid == auth.openid",
+  "write": "doc._openid == auth.openid"
+}
+```
+
+**`pantry_staples` 集合推荐安全规则**：
+
+```json
+{
+  "read": true,
+  "write": false                                  // 仅云函数可写（通过控制台或 seedData）
+}
+```
+
 ### 6.3 查询与性能
 
 - 使用 `where` 建立索引的字段过滤；避免全表 scan。
@@ -406,6 +434,29 @@ return { success: false, errMsg: '可读的错误说明' };
 
 - 禁止在小程序端暴露管理员级读写能力。
 - 禁止把密钥、第三方 Token 存入数据库明文字段（必要时加密且仅云函数可读）。
+
+### 6.5 recipes 集合的 source 字段约定（系统共享菜 vs 用户自建菜）
+
+为支持系统内置菜谱（25 道）跨账号共享、同时防止用户自建菜污染推荐池，recipes 集合使用 `source` 字段区分：
+
+| `source` 取值 | 含义 | `_openid` | 可见性 |
+|---|---|---|---|
+| `'system'` | 系统菜（seedData 写入，运营可改） | 由 admin 注入 | **任意账号可见** |
+| `'user_created'` | 用户自建菜（handleCommitRecipeDraft 写入） | 当前用户 | **仅 _openid 匹配者可见** |
+| 缺字段（历史数据） | 旧版 admin 菜，可能需要升级 | — | 暂不返回给客户端；seedData 启动时启发式升级 |
+
+**强制约束：**
+
+- 所有读到 recipes 的云函数必须使用 `loadVisibleRecipes(openid)` helper（见 `mealFunctions/index.js`），禁止直接 `db.collection('recipes').where({})` 全量拉取（会泄漏他人隐私）。
+- getRecipe/getWheelPool 单条 / 多条路径必须用 `isRecipeVisibleTo(recipe, openid)` 校验后再返回。
+- 前端不应假定"能看到的所有菜都是公共的"——每条菜下发时应携带 `source` 字段以便 UI 标识（如「我的菜」徽章）。
+
+### 6.6 pantry_staples 集合的语义
+
+- **单文档** `id='default'`，所有账号共享读取。
+- 写入仅限云函数 `mealFunctions`（运营改动后调用 `clearPantryCache` 触发重新缓存）。
+- 客户端禁止直连写（前端只读）。
+- 用户**个人**常备粮仍在 `user_fridge` 集合（按 `_openid` 隔离）；`pantry_staples` 仅作"系统默认模板"角色。
 
 ---
 

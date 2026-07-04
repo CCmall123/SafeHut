@@ -743,11 +743,11 @@ async function recommendMeal(event, wxContext) {
   const { mealType = 'dinner', servings = 1, healthGoal = 'balance', tastes = null, weatherForecast = null } = event;
 
   try {
-    const [fridgeRes, profileRes, logsRes, allRecipesRes, pantryStaples] = await Promise.all([
+    const [fridgeRes, profileRes, logsRes, visibleRecipes, pantryStaples] = await Promise.all([
       db.collection('user_fridge').where({ _openid: openid }).get(),
       db.collection('user_profiles').where({ _openid: openid }).get(),
       db.collection('meal_logs').where({ _openid: openid }).orderBy('cookedAt', 'desc').limit(10).get(),
-      db.collection('recipes').where({}).get(),
+      loadVisibleRecipes(openid),
       getStaples(db),
     ]);
 
@@ -771,7 +771,7 @@ async function recommendMeal(event, wxContext) {
     const userTastes = (tastes && tastes.length > 0) ? tastes : (profile.taste || []);
 
     // 优先匹配指定餐次 or 'all' 的菜谱；同时也要算上没有任何 mealType 字段的菜
-    const recipesRes = { data: allRecipesRes.data.filter(r => {
+    const recipesRes = { data: visibleRecipes.filter(r => {
       const mt = r.mealType;
       return !mt || mt === 'all' || mt === mealType;
     }) };
@@ -1074,7 +1074,12 @@ async function getRecipe(event, wxContext) {
     const { data } = await db.collection('recipes').doc(recipeId).get();
     if (!data) return { success: false, errMsg: '菜谱不存在' };
 
+    // 权限校验：系统共享菜所有人都能看；用户自建菜仅 _openid 匹配者可看
     const openid = wxContext.OPENID;
+    if (!isRecipeVisibleTo(data, openid)) {
+      return { success: false, errMsg: '无权查看此菜谱' };
+    }
+
     const { data: fridgeData } = await db.collection('user_fridge').where({ _openid: openid }).get();
     const fridgeIngredients = fridgeData[0]?.items?.map(i => i.name) || [];
 
@@ -1104,29 +1109,26 @@ async function getWheelPool(event, wxContext) {
   const { mealType = 'all', style = null } = event;
 
   try {
-    const conditions = [];
+    // 只加载对当前用户可见的菜谱（系统共享 + 当前用户自建）
+    const visible = await loadVisibleRecipes(openid);
 
-    if (mealType && mealType !== 'all') {
+    // 客户端筛选：mealType / style 无法直接走 db query（要分别构造两条）
+    const filtered = visible.filter(r => {
+      const mt = r.mealType;
       if (mealType === 'breakfast') {
-        conditions.push({ mealType: 'breakfast' });
+        if (mt !== 'breakfast') return false;
       } else if (mealType === 'lunch') {
-        conditions.push(db.command.or({ mealType: 'lunch' }, { mealType: 'all' }));
+        if (mt !== 'lunch' && mt !== 'all') return false;
       } else if (mealType === 'dinner') {
-        conditions.push(db.command.or({ mealType: 'dinner' }, { mealType: 'all' }));
+        if (mt !== 'dinner' && mt !== 'all') return false;
       }
-    }
+      if (style && Array.isArray(style) && style.length > 0) {
+        if (!style.includes(r.style)) return false;
+      }
+      return true;
+    });
 
-    if (style && Array.isArray(style) && style.length > 0) {
-      conditions.push({ style: db.command.in(style) });
-    }
-
-    let query = db.collection('recipes');
-    if (conditions.length > 0) {
-      query = query.where(db.command.and(conditions));
-    }
-    const { data } = await query.get();
-
-    return { success: true, data };
+    return { success: true, data: filtered };
   } catch (e) {
     return { success: false, errMsg: e.message };
   }
@@ -1251,6 +1253,41 @@ async function getPantryStaples(event, wxContext) {
 function clearPantryCache(event, wxContext) {
   clearCache();
   return { success: true, data: { cleared: true, at: new Date() } };
+}
+
+/**
+ * 加载对当前用户可见的所有菜谱（系统共享菜 + 当前用户自建菜）。
+ *
+ * 设计要点：
+ * - 系统共享菜：seedData 写入，携带 source='system'，所有账号可看
+ * - 用户自建菜：handleCommitRecipeDraft 写入，携带 _openid=用户 + source='user_created'
+ * - 不能用单条 db.query（云数据库 OR 嵌套 _openid 复杂），拆为两次查询后合并
+ *
+ * @param {string} openid
+ * @param {Object} [moreConditions] 可选，附加到用户自建菜查询上
+ * @returns {Promise<Array>}
+ */
+async function loadVisibleRecipes(openid, moreConditions = {}, injectedDb) {
+  const _db = injectedDb || db;
+  const systemRes = await _db.collection('recipes').where({ source: 'system' }).limit(200).get();
+  const systemData = systemRes.data || systemRes.docs || [];
+
+  const userWhere = Object.assign({ _openid: openid, source: 'user_created' }, moreConditions);
+  const userRes = await _db.collection('recipes').where(userWhere).limit(200).get();
+  const userData = userRes.data || userRes.docs || [];
+
+  return [...systemData, ...userData];
+}
+
+/**
+ * 检查单条菜谱对当前用户是否可见。
+ * 系统菜所有人都可见；用户自建菜仅 _openid 匹配者可见。
+ */
+function isRecipeVisibleTo(recipe, openid) {
+  if (!recipe) return false;
+  if (recipe.source === 'system') return true;
+  if (recipe.source === 'user_created' && recipe._openid === openid) return true;
+  return false;
 }
 
 /**
@@ -1449,6 +1486,8 @@ Object.defineProperty(exports, '__test__', {
     clampNum,
     hashName,
     USER_RECIPE_DAILY_LIMIT,
+    loadVisibleRecipes,
+    isRecipeVisibleTo,
   },
   enumerable: false,
   writable: false,

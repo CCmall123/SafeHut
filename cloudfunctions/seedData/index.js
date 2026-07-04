@@ -725,52 +725,104 @@ const recipes = [
   },
 ];
 
+// ============ 系统菜谱契约 ============
+// 每条系统菜写入 recipes 集合时必须携带 source: 'system'，
+// 使任意账号可见、无 _openid 限制、运营可改但用户改不了（云函数安全规则配合）。
+const SYSTEM_RECIPE_SOURCE = 'system';
+const CURRENT_VERSION = 4;
+
 exports.main = async (event, context) => {
   try {
     const force = event && event.force === true;
-    const CURRENT_VERSION = 3;
-    const sampleRes = await db.collection('recipes').limit(1).get();
-    // 兼容新旧 SDK：data（新）或 docs（旧）
-    const existing = sampleRes.data || sampleRes.docs || [];
 
-    // 四种情形需要写入：
-    // 1. force=true（强制重建）
-    // 2. 集合为空（首次初始化）
-    // 3. 已有数据但缺 imageUrl（旧版数据，自动重建升级）
-    // 4. 版本号低于当前（数据结构调整）
-    let needsRebuild = force || existing.length === 0;
-    if (!needsRebuild && existing.length > 0) {
-      const sample = existing[0];
-      if (!sample || !sample.imageUrl || (sample._version || 0) < CURRENT_VERSION) needsRebuild = true;
-    }
+    // 拉取所有 source: 'system' 的菜（小幅数据集，25 道）
+    const existingRes = await db.collection('recipes')
+      .where({ source: SYSTEM_RECIPE_SOURCE })
+      .limit(100)
+      .get();
+    const existing = existingRes.data || existingRes.docs || [];
+    const existingByName = new Map();
+    for (const doc of existing) existingByName.set(doc.name, doc);
 
-    if (!needsRebuild) {
-      return { success: true, message: '菜谱数据已是最新版本，跳过' };
-    }
-
-    // 清空旧数据（循环直到清空）
-    let batchRemoved = true;
-    while (batchRemoved) {
-      const res = await db.collection('recipes').limit(100).get();
-      const docs = res.data || res.docs || [];
-      if (docs.length === 0) { batchRemoved = false; break; }
-      for (const doc of docs) {
-        await db.collection('recipes').doc(doc._id).remove();
+    // 启发式升级：扫一遍历史菜（无 source 字段的 admin 旧菜），
+    // 给它们打 source=system，避免误删用户自建菜（source=user_created 或无 _openid 字段的历史菜）
+    if (!force && existing.length === 0) {
+      try {
+        const legacy = await db.collection('recipes').where({ source: db.command.exists(false) }).limit(100).get();
+        const legacyDocs = legacy.data || legacy.docs || [];
+        let upgraded = 0;
+        for (const doc of legacyDocs) {
+          // 仅当 _openid 不属于"用户自建"模式才升级；保守起见，
+          // 已经在 handleCommitRecipeDraft 路径下设置的 source 已包含 user_created，
+          // 因此 _openid 不在 admin_openid 集合中的极有可能是用户菜，不动它。
+          // 这里只对 _openid 在常见固定集合的（admin）打 source
+          // 为安全起见，仅当 _openid 与 admin_openid 匹配（通过菜品名集合启发）再升级；
+          // 简单做：如果当前 recipes 集合里 25 道菜的 name 命中了 recipes[]，把它们打 tag。
+          const matchedSeed = recipes.find(r => r.name === doc.name);
+          if (matchedSeed) {
+            await db.collection('recipes').doc(doc._id).update({
+              data: {
+                source: SYSTEM_RECIPE_SOURCE,
+                _version: CURRENT_VERSION,
+                imageUrl: resolveImageUrl(matchedSeed),
+              },
+            });
+            upgraded++;
+          }
+        }
+        if (upgraded > 0) console.log('[seedData] 自动升级了 ' + upgraded + ' 条历史系统菜到 source=system');
+      } catch (e) {
+        console.warn('[seedData] 启发式升级失败（可忽略）:', e.message);
       }
-      if (docs.length < 100) { batchRemoved = false; }
     }
 
-    // 重新写入全部菜谱（带版本号 + 云存储 imageUrl）
+    // 再次拉取 system 菜（可能上面升级影响了）
+    const finalExistingRes = await db.collection('recipes')
+      .where({ source: SYSTEM_RECIPE_SOURCE })
+      .limit(100)
+      .get();
+    const finalExisting = finalExistingRes.data || finalExistingRes.docs || [];
+    const finalByName = new Map();
+    for (const doc of finalExisting) finalByName.set(doc.name, doc);
+
+    let added = 0;
+    let updated = 0;
+    let skipped = 0;
+
+    // 幂等写入：存在则 update（当版本过期或 force），不存在则 add
     for (const recipe of recipes) {
       const finalRecipe = {
         ...recipe,
         imageUrl: resolveImageUrl(recipe),
+        source: SYSTEM_RECIPE_SOURCE,
         _version: CURRENT_VERSION,
       };
-      await db.collection('recipes').add({ data: finalRecipe });
+
+      const existingDoc = finalByName.get(recipe.name);
+      if (existingDoc && !force) {
+        // 已是当前版本：跳过
+        if ((existingDoc._version || 0) >= CURRENT_VERSION) {
+          skipped++;
+          continue;
+        }
+        await db.collection('recipes').doc(existingDoc._id).update({ data: finalRecipe });
+        updated++;
+      } else {
+        if (existingDoc && force) {
+          await db.collection('recipes').doc(existingDoc._id).update({ data: finalRecipe });
+          updated++;
+        } else {
+          await db.collection('recipes').add({ data: finalRecipe });
+          added++;
+        }
+      }
     }
 
-    return { success: true, message: `成功导入 ${recipes.length} 道菜谱` };
+    return {
+      success: true,
+      message: `seedData 幂等完成: added=${added}, updated=${updated}, skipped=${skipped}, total=${recipes.length}`,
+      stats: { added, updated, skipped, total: recipes.length },
+    };
   } catch (e) {
     return { success: false, errMsg: e.message };
   }
