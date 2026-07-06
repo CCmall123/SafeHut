@@ -1,0 +1,16 @@
+fix(avatar): 选微信头像立即上传云存储存 cloud://，永久有效
+
+问题：用户选微信头像时，onChooseAvatar 直接把 https://thirdwx.qlogo.cn/
+存入 editAvatarUrl，saveUserInfo 时没上传云存储。下次打开 profile，微信头像 URL
+在本地缓存中，但云存储里没有对应文件，渲染失败触发 binderror 导致头像被清空。
+
+修复：
+- onChooseAvatar / onLoginChooseAvatar：选头像后立即上传云存储，
+  用 cloud:// 永久 URL 替换掉 editAvatarUrl
+- 上传过程静默进行，不阻塞用户操作（await 但 catch 吞错）
+- uploadFile 使用 userInfo._id 命名，文件名稳定，同一账号每次覆盖旧头像
+
+行为变更：
+- 微信头像会经过云存储中转，保证每个账号在云存储有对应文件
+- cloud:// URL 永久有效，不会再出现 403 / 头像消失问题
+- 已有 cloud:// URL 的用户直接跳过上传流程

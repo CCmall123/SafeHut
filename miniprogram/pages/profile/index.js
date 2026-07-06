@@ -145,10 +145,46 @@ Page({
   },
 
   // 选择微信头像（通过 button open-type="chooseAvatar"）
+  // 立即上传云存储存永久 cloud:// URL，保证每次打开都能渲染，不会过期
   onChooseAvatar(e) {
     const { avatarUrl } = e.detail;
-    if (avatarUrl) {
-      this.setData({ editAvatarUrl: avatarUrl });
+    if (!avatarUrl) return;
+    this.setData({ editAvatarUrl: avatarUrl });
+
+    // 只要不是永久格式，就上传云存储
+    // 包括：本地临时文件 + 微信头像 https://thirdwx.qlogo.cn/
+    const needsUpload = !avatarUrl.startsWith('cloud://');
+    if (needsUpload) {
+      this._uploadAvatarToCloud(avatarUrl).catch(() => {});
+    }
+  },
+
+  // 将头像文件上传云存储，返回 cloud:// 永久 URL
+  async _uploadAvatarToCloud(filePath) {
+    try {
+      const app = getApp();
+      let pathToUpload = filePath;
+
+      // 微信临时文件需要先写入可访问路径
+      if (filePath.startsWith('http://tmp/')) {
+        const fs = wx.getFileSystemManager();
+        const tmpPath = `${wx.env.USER_DATA_PATH}/avatar_upload_${Date.now()}.jpg`;
+        const content = fs.readFileSync(filePath, 'base64');
+        fs.writeFileSync(tmpPath, content, 'base64');
+        pathToUpload = tmpPath;
+      }
+
+      const uploadRes = await wx.cloud.uploadFile({
+        cloudPath: `avatars/${app.globalData.userInfo?._id || Date.now()}.jpg`,
+        filePath: pathToUpload,
+      });
+
+      if (uploadRes.fileID && uploadRes.fileID.startsWith('cloud://')) {
+        console.log('[头像] 上传成功 cloudPath:', uploadRes.fileID);
+        this.setData({ editAvatarUrl: uploadRes.fileID });
+      }
+    } catch (e) {
+      console.error('[头像] 上传失败:', e);
     }
   },
 
