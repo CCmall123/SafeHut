@@ -234,16 +234,26 @@ Page({
     }
   },
 
-  // 登录弹窗：选择微信头像，立即上传云存储存永久 cloud:// URL
-  onLoginChooseAvatar(e) {
+  // 登录弹窗：选择微信头像，同步等待上传云存储完成后再打开编辑预览
+  async onLoginChooseAvatar(e) {
     const { avatarUrl } = e.detail;
     if (!avatarUrl) return;
-    this.setData({ loginAvatarUrl: avatarUrl });
 
-    const needsUpload = !avatarUrl.startsWith('cloud://');
-    if (needsUpload) {
-      this._uploadAvatarToCloud(avatarUrl).catch(() => {});
+    this.setData({ uploadingAvatar: true });
+
+    let finalUrl = '';
+    try {
+      finalUrl = avatarUrl.startsWith('cloud://')
+        ? avatarUrl
+        : await this._uploadAvatarToCloud(avatarUrl);
+    } catch (err) {
+      console.error('[登录头像] 选择失败:', err);
     }
+
+    this.setData({
+      loginAvatarUrl: finalUrl || avatarUrl,
+      uploadingAvatar: false,
+    });
   },
 
   // 将头像文件上传云存储，返回 cloud:// 永久 URL
@@ -267,10 +277,12 @@ Page({
 
       if (uploadRes.fileID && uploadRes.fileID.startsWith('cloud://')) {
         console.log('[登录头像] 上传成功:', uploadRes.fileID);
-        this.setData({ loginAvatarUrl: uploadRes.fileID });
+        return uploadRes.fileID;
       }
+      return null;
     } catch (e) {
       console.error('[登录头像] 上传失败:', e);
+      return null;
     }
   },
 

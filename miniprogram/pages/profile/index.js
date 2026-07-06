@@ -14,6 +14,7 @@ Page({
     showEditSheet: false,
     editNickname: '',
     editAvatarUrl: '',
+    showUploadLoading: false,
   },
 
   onLoad() {
@@ -96,12 +97,7 @@ Page({
           }).catch(() => {});
         }
 
-        // 没有有效头像时，自动弹出编辑框让用户选微信头像
-        if (isLoggedIn && !avatarUrl) {
-          setTimeout(() => {
-            this.setData({ showEditSheet: true });
-          }, 300);
-        }
+        // 不自动弹编辑框，用户可主动点头像区域选择新头像
       } else {
         this.setData({ isLoggedIn: false });
       }
@@ -145,21 +141,40 @@ Page({
   },
 
   // 选择微信头像（通过 button open-type="chooseAvatar"）
-  // 立即上传云存储存永久 cloud:// URL，保证每次打开都能渲染，不会过期
-  onChooseAvatar(e) {
+  // 同步等待上传完成，确保 editAvatarUrl 保存的是 cloud:// 永久 URL
+  async onChooseAvatar(e) {
     const { avatarUrl } = e.detail;
     if (!avatarUrl) return;
-    this.setData({ editAvatarUrl: avatarUrl });
 
-    // 只要不是永久格式，就上传云存储
-    // 包括：本地临时文件 + 微信头像 https://thirdwx.qlogo.cn/
-    const needsUpload = !avatarUrl.startsWith('cloud://');
-    if (needsUpload) {
-      this._uploadAvatarToCloud(avatarUrl).catch(() => {});
+    this.setData({ showUploadLoading: true });
+
+    let finalUrl = '';
+    try {
+      // 只要不是 cloud://，就上传云存储
+      finalUrl = avatarUrl.startsWith('cloud://')
+        ? avatarUrl
+        : await this._uploadAvatarToCloud(avatarUrl);
+    } catch (err) {
+      console.error('[头像] 选择失败:', err);
     }
+
+    if (!finalUrl) {
+      // 上传失败，不打开编辑框，让用户重试
+      wx.showToast({ title: '头像上传失败，请重试', icon: 'none' });
+      this.setData({ showUploadLoading: false });
+      return;
+    }
+
+    // 新头像已入云存储，后续 binderror 不再清数据库
+    this._clearedInvalidAvatar = true;
+    this.setData({
+      editAvatarUrl: finalUrl,
+      showEditSheet: true,
+      showUploadLoading: false,
+    });
   },
 
-  // 将头像文件上传云存储，返回 cloud:// 永久 URL
+  // 将头像文件上传云存储，返回 cloud:// 永久 URL（失败返回 null）
   async _uploadAvatarToCloud(filePath) {
     try {
       const app = getApp();
@@ -180,35 +195,35 @@ Page({
       });
 
       if (uploadRes.fileID && uploadRes.fileID.startsWith('cloud://')) {
-        console.log('[头像] 上传成功 cloudPath:', uploadRes.fileID);
-        this.setData({ editAvatarUrl: uploadRes.fileID });
+        console.log('[头像] 上传成功:', uploadRes.fileID);
+        return uploadRes.fileID;
       }
+      return null;
     } catch (e) {
       console.error('[头像] 上传失败:', e);
+      return null;
     }
   },
 
-  // 头像图片加载失败（403 / 404 / 网络错误）→ 视为过期临时 URL，清空 + 通知后端清理
+  // 头像图片加载失败（403 / 404 / 网络错误）
+  // 注意：不清数据库！云存储文件本身是永久的，渲染失败通常是 getTempFileURL
+  // 签名抖动，重新打开页面会重新拿临时 URL。不清数据库避免下次打开又弹编辑框。
+  // 如果用户想换头像，可以主动点编辑框选新的。
   onAvatarError() {
-    console.warn('[头像] 加载失败，视为过期 URL，清空');
+    console.warn('[头像] 加载失败（getTempFileURL 抖动或网络问题），仅清前端显示');
     this.setData({ avatarUrl: '' });
     const app = getApp();
     if (app && app.globalData && app.globalData.userInfo) {
       app.globalData.userInfo.avatarUrl = '';
     }
-    // 异步清理数据库（不阻塞 UI）
-    if (!this._clearedInvalidAvatar) {
-      this._clearedInvalidAvatar = true;
-      wx.cloud.callFunction({
-        name: 'userFunctions',
-        data: { type: 'clearInvalidAvatar' },
-      }).catch(() => {});
-    }
   },
 
   // 取消编辑
   cancelEdit() {
-    this.setData({ showEditSheet: false });
+    this.setData({
+      showEditSheet: false,
+      showUploadLoading: false,
+    });
   },
 
   // 保存头像昵称

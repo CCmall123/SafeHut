@@ -1,16 +1,26 @@
-fix(avatar): 选微信头像立即上传云存储存 cloud://，永久有效
+fix(avatar): 同步等待上传完成 + 去掉自动弹框 + 去掉 binderror 清数据库
 
-问题：用户选微信头像时，onChooseAvatar 直接把 https://thirdwx.qlogo.cn/
-存入 editAvatarUrl，saveUserInfo 时没上传云存储。下次打开 profile，微信头像 URL
-在本地缓存中，但云存储里没有对应文件，渲染失败触发 binderror 导致头像被清空。
+根本问题链：
+1. 用户选微信头像后，编辑框立即打开（onChooseAvatar 异步上传，静默失败）
+2. 用户点"保存"时 editAvatarUrl 仍是微信临时 URL
+3. saveUserInfo 把临时 URL 入库，下次打开 profile
+4. getTempFileURL 转换成功 → 显示头像，loadProfile 里 avatarUrl 非空
+5. 但如果某次 getTempFileURL 抖动失败 → onAvatarError 触发
+6. onAvatarError 错误地清了数据库（clearInvalidAvatar）
+7. 下次打开 profile → 没有头像 → 又自动弹编辑框（自动弹框逻辑）
+8. 用户取消 → 又触发 binderror → 又清数据库 → 死循环
 
 修复：
-- onChooseAvatar / onLoginChooseAvatar：选头像后立即上传云存储，
-  用 cloud:// 永久 URL 替换掉 editAvatarUrl
-- 上传过程静默进行，不阻塞用户操作（await 但 catch 吞错）
-- uploadFile 使用 userInfo._id 命名，文件名稳定，同一账号每次覆盖旧头像
+- onChooseAvatar / onLoginChooseAvatar：同步 await 上传完成再打开编辑框，
+  上传失败时不打开编辑框，直接提示"上传失败请重试"
+- _uploadAvatarToCloud：移除内部 setData，改为直接返回 cloud:// URL 让 caller 处理
+- loadUserInfo：移除自动弹框逻辑，不再"没有头像就自动弹"
+- onAvatarError：只清前端显示，不清数据库（云存储文件永久有效，
+  渲染失败通常是 getTempFileURL 签名抖动，下次打开会重试）
+- saveUserInfo：保留双重上传作为保险（onChooseAvatar 失败时的 fallback）
 
 行为变更：
-- 微信头像会经过云存储中转，保证每个账号在云存储有对应文件
-- cloud:// URL 永久有效，不会再出现 403 / 头像消失问题
-- 已有 cloud:// URL 的用户直接跳过上传流程
+- 选头像时有短暂 loading，用户必须等上传完成
+- 上传失败时提示重试，不打开编辑框避免存脏数据
+- 不再自动弹框，用户可主动点头像区域选择
+- binderror 只清前端，下次打开页面会重新拿 URL
