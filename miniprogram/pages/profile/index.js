@@ -1,5 +1,7 @@
 const app = getApp();
 
+const safeUpload = require('../../utils/uploadHelper.js');
+
 Page({
   data: {
     nickname: '',
@@ -150,10 +152,10 @@ Page({
 
     let finalUrl = '';
     try {
-      // 只要不是 cloud://，就上传云存储
-      finalUrl = avatarUrl.startsWith('cloud://')
-        ? avatarUrl
-        : await this._uploadAvatarToCloud(avatarUrl);
+      finalUrl = await safeUpload.uploadFile({
+        url: avatarUrl,
+        userId: app.globalData.userInfo?._id,
+      });
     } catch (err) {
       console.error('[头像] 选择失败:', err);
     }
@@ -172,37 +174,6 @@ Page({
       showEditSheet: true,
       showUploadLoading: false,
     });
-  },
-
-  // 将头像文件上传云存储，返回 cloud:// 永久 URL（失败返回 null）
-  async _uploadAvatarToCloud(filePath) {
-    try {
-      const app = getApp();
-      let pathToUpload = filePath;
-
-      // 微信临时文件需要先写入可访问路径
-      if (filePath.startsWith('http://tmp/')) {
-        const fs = wx.getFileSystemManager();
-        const tmpPath = `${wx.env.USER_DATA_PATH}/avatar_upload_${Date.now()}.jpg`;
-        const content = fs.readFileSync(filePath, 'base64');
-        fs.writeFileSync(tmpPath, content, 'base64');
-        pathToUpload = tmpPath;
-      }
-
-      const uploadRes = await wx.cloud.uploadFile({
-        cloudPath: `avatars/${app.globalData.userInfo?._id || Date.now()}.jpg`,
-        filePath: pathToUpload,
-      });
-
-      if (uploadRes.fileID && uploadRes.fileID.startsWith('cloud://')) {
-        console.log('[头像] 上传成功:', uploadRes.fileID);
-        return uploadRes.fileID;
-      }
-      return null;
-    } catch (e) {
-      console.error('[头像] 上传失败:', e);
-      return null;
-    }
   },
 
   // 头像图片加载失败（403 / 404 / 网络错误）
@@ -237,38 +208,21 @@ Page({
 
     wx.showLoading({ title: '保存中...', mask: true });
 
-    // 如果是本地临时文件（wxfile:// / http://tmp），先上传云存储，保存永久 cloud://
-// 微信官方头像（https://thirdwx.qlogo.cn）直接可用
-// 绝不能存 https://tcb.qcloud.la 临时链接，会过期
-    let finalAvatarUrl = editAvatarUrl || '';
-    const isLocalTemp = editAvatarUrl && !editAvatarUrl.startsWith('https://') && !editAvatarUrl.startsWith('cloud://');
-    console.log('[头像] isLocalTemp:', isLocalTemp, '原始路径:', editAvatarUrl);
-    if (isLocalTemp) {
-      try {
-        const fs = wx.getFileSystemManager();
-        let filePathToUpload = editAvatarUrl;
-        if (editAvatarUrl.startsWith('http://tmp/')) {
-          const tmpPath = `${wx.env.USER_DATA_PATH}/avatar_upload_${Date.now()}.jpg`;
-          const content = fs.readFileSync(editAvatarUrl, 'base64');
-          fs.writeFileSync(tmpPath, content, 'base64');
-          filePathToUpload = tmpPath;
-        }
-        const uploadRes = await wx.cloud.uploadFile({
-          cloudPath: `avatars/${app.globalData.userInfo._id || Date.now()}.jpg`,
-          filePath: filePathToUpload,
-        });
-        console.log('[头像] 上传 cloudPath:', uploadRes.fileID);
-        // 关键：直接保存永久 cloud:// 协议 URL，不转临时 HTTPS（临时链接会过期）
-        finalAvatarUrl = (uploadRes.fileID && uploadRes.fileID.startsWith('cloud://')) ? uploadRes.fileID : '';
-        console.log('[头像] 上传分支 finalAvatarUrl:', finalAvatarUrl);
-      } catch (e) {
-        console.error('[我的] 上传头像失败', e);
-        finalAvatarUrl = '';
-      }
+    // 入库前强制保证是 cloud:// 永久 URL
+    // onChooseAvatar 已经上传一次，但用户可能没换头像（直接点保存）
+    // 此时 editAvatarUrl 就是 data.avatarUrl（已是 cloud://），可以走快速分支
+    let finalAvatarUrl = '';
+    try {
+      finalAvatarUrl = await safeUpload.uploadAvatarOrThrow({
+        url: editAvatarUrl,
+        userId: app.globalData.userInfo?._id,
+      });
+    } catch (e) {
+      wx.hideLoading();
+      console.error('[我的] 头像入库前规范化失败:', e);
+      wx.showToast({ title: '头像处理失败，请重试', icon: 'none' });
+      return;
     }
-    // cloud:// / https:// 微信头像直接保留（云函数会校验）
-
-    console.log('[头像] 最终传给云函数的 avatarUrl:', finalAvatarUrl);
 
     try {
       const res = await wx.cloud.callFunction({
@@ -281,9 +235,12 @@ Page({
       });
       wx.hideLoading();
       if (res.result && res.result.success) {
+        // 用云函数返回的数据更新本地，避免本地头像被覆盖掉
+        const savedUser = res.result.data;
+        const cloudAvatarUrl = savedUser.avatarUrl || finalAvatarUrl;
         this.setData({
-          nickname: editNickname.trim(),
-          avatarUrl: finalAvatarUrl,
+          nickname: savedUser.nickname || editNickname.trim(),
+          avatarUrl: cloudAvatarUrl,
           isLoggedIn: true,
           isGuest: false,
           showEditSheet: false,
@@ -292,8 +249,8 @@ Page({
         app.globalData.isGuest = false;
         app.globalData.isActivated = true;
         wx.setStorageSync('safehut_is_guest', false);
-        app.globalData.userInfo = res.result.data;
-        wx.showToast({ title: '登录成功', icon: 'success' });
+        app.globalData.userInfo = savedUser;
+        wx.showToast({ title: '保存成功', icon: 'success' });
       } else {
         wx.showToast({ title: res.result?.errMsg || '保存失败', icon: 'none' });
       }

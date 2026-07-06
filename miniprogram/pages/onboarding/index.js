@@ -1,5 +1,7 @@
 const app = getApp();
 
+const safeUpload = require('../../utils/uploadHelper.js');
+
 Page({
   data: {
     currentStep: 0,
@@ -15,6 +17,7 @@ Page({
 
     // 登录弹窗状态
     showLoginSheet: false,
+    showUploadLoading: false,
     loginNickname: '',
     loginAvatarUrl: '',
     
@@ -234,56 +237,27 @@ Page({
     }
   },
 
-  // 登录弹窗：选择微信头像，同步等待上传云存储完成后再打开编辑预览
+  // 登录弹窗：选择微信头像，走统一 uploadHelper 上传到云存储
   async onLoginChooseAvatar(e) {
     const { avatarUrl } = e.detail;
     if (!avatarUrl) return;
 
-    this.setData({ uploadingAvatar: true });
+    this.setData({ showUploadLoading: true });
 
     let finalUrl = '';
     try {
-      finalUrl = avatarUrl.startsWith('cloud://')
-        ? avatarUrl
-        : await this._uploadAvatarToCloud(avatarUrl);
+      finalUrl = await safeUpload.uploadFile({
+        url: avatarUrl,
+        userId: app.globalData.userInfo?._id,
+      });
     } catch (err) {
       console.error('[登录头像] 选择失败:', err);
     }
 
     this.setData({
       loginAvatarUrl: finalUrl || avatarUrl,
-      uploadingAvatar: false,
+      showUploadLoading: false,
     });
-  },
-
-  // 将头像文件上传云存储，返回 cloud:// 永久 URL
-  async _uploadAvatarToCloud(filePath) {
-    try {
-      const app = getApp();
-      let pathToUpload = filePath;
-
-      if (filePath.startsWith('http://tmp/')) {
-        const fs = wx.getFileSystemManager();
-        const tmpPath = `${wx.env.USER_DATA_PATH}/login_avatar_${Date.now()}.jpg`;
-        const content = fs.readFileSync(filePath, 'base64');
-        fs.writeFileSync(tmpPath, content, 'base64');
-        pathToUpload = tmpPath;
-      }
-
-      const uploadRes = await wx.cloud.uploadFile({
-        cloudPath: `avatars/${app.globalData.userInfo?._id || Date.now()}.jpg`,
-        filePath: pathToUpload,
-      });
-
-      if (uploadRes.fileID && uploadRes.fileID.startsWith('cloud://')) {
-        console.log('[登录头像] 上传成功:', uploadRes.fileID);
-        return uploadRes.fileID;
-      }
-      return null;
-    } catch (e) {
-      console.error('[登录头像] 上传失败:', e);
-      return null;
-    }
   },
 
   // 登录弹窗：昵称输入
@@ -308,19 +282,18 @@ Page({
 
     wx.showLoading({ title: '登录中...', mask: true });
 
-    // 临时文件上传到云存储
-    let finalAvatarUrl = loginAvatarUrl || '';
-    if (loginAvatarUrl && !loginAvatarUrl.startsWith('http') && !loginAvatarUrl.startsWith('cloud://')) {
-      try {
-        const uploadRes = await wx.cloud.uploadFile({
-          cloudPath: `avatars/${app.globalData.userInfo?._id || Date.now()}.jpg`,
-          filePath: loginAvatarUrl,
-        });
-        finalAvatarUrl = uploadRes.fileID;
-      } catch (e) {
-        console.error('上传头像失败', e);
-        finalAvatarUrl = '';
-      }
+    // 入库前强制规范化为 cloud:// 永久 URL（onLoginChooseAvatar 应已经上传）
+    let finalAvatarUrl = '';
+    try {
+      finalAvatarUrl = await safeUpload.uploadAvatarOrThrow({
+        url: loginAvatarUrl,
+        userId: app.globalData.userInfo?._id,
+      });
+    } catch (e) {
+      wx.hideLoading();
+      console.error('[登录] 头像规范化失败:', e);
+      wx.showToast({ title: '头像处理失败，请重试', icon: 'none' });
+      return;
     }
 
     try {

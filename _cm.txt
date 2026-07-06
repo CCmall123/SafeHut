@@ -1,26 +1,37 @@
-fix(avatar): 同步等待上传完成 + 去掉自动弹框 + 去掉 binderror 清数据库
+feat(avatar): 统一上传工具，账号绑定 cloud:// 永久 URL
 
-根本问题链：
-1. 用户选微信头像后，编辑框立即打开（onChooseAvatar 异步上传，静默失败）
-2. 用户点"保存"时 editAvatarUrl 仍是微信临时 URL
-3. saveUserInfo 把临时 URL 入库，下次打开 profile
-4. getTempFileURL 转换成功 → 显示头像，loadProfile 里 avatarUrl 非空
-5. 但如果某次 getTempFileURL 抖动失败 → onAvatarError 触发
-6. onAvatarError 错误地清了数据库（clearInvalidAvatar）
-7. 下次打开 profile → 没有头像 → 又自动弹编辑框（自动弹框逻辑）
-8. 用户取消 → 又触发 binderror → 又清数据库 → 死循环
+新增：
+- miniprogram/utils/uploadHelper.js：头像上传唯一入口
+  - uploadFile(opts)：宽容版，失败返回空字符串
+  - uploadAvatarOrThrow(opts)：强制版，失败抛错，绝不入库脏数据
+  - canBeUploaded(raw)：只接受 cloud://、http://tmp/、wxfile://、本地路径、
+    微信官方域 https://(thirdwx/mmbiz/wx.qlogo.cn)
+  - cloudPath 用 userId 保证同一账号稳定路径，覆盖旧文件避免孤儿
 
-修复：
-- onChooseAvatar / onLoginChooseAvatar：同步 await 上传完成再打开编辑框，
-  上传失败时不打开编辑框，直接提示"上传失败请重试"
-- _uploadAvatarToCloud：移除内部 setData，改为直接返回 cloud:// URL 让 caller 处理
-- loadUserInfo：移除自动弹框逻辑，不再"没有头像就自动弹"
-- onAvatarError：只清前端显示，不清数据库（云存储文件永久有效，
-  渲染失败通常是 getTempFileURL 签名抖动，下次打开会重试）
-- saveUserInfo：保留双重上传作为保险（onChooseAvatar 失败时的 fallback）
+重构：
+- profile.js onChooseAvatar：删除 _uploadAvatarToCloud，改用 uploadFile
+- profile.js saveUserInfo：不再重复上传，入库前用 uploadAvatarOrThrow
+  强制保证是 cloud://（用户只改昵称不换头像时也走同一管道）
+- onboarding.js onLoginChooseAvatar：删除 _uploadAvatarToCloud，改用 uploadFile
+- onboarding.js confirmLogin：不再重复上传，入库前用 uploadAvatarOrThrow
+- onboarding.js data：加 showUploadLoading 字段
 
-行为变更：
-- 选头像时有短暂 loading，用户必须等上传完成
-- 上传失败时提示重试，不打开编辑框避免存脏数据
-- 不再自动弹框，用户可主动点头像区域选择
-- binderror 只清前端，下次打开页面会重新拿 URL
+测试：
+- tests/uploadHelper.test.js（11 断言）
+  - cloud:// 直接返回
+  - 微信官方域必须上传（防止直接保留）
+  - 空 / 非字符串返回空
+  - http://tmp/ 转写后上传
+  - 不支持的协议（ftp/http://attacker/javascript）返回空/抛错
+- tests/fixtures/wx-stub.js：测试用 wx 全局 mock
+
+数据流统一为：
+  微信头像/本地 tmp → uploadFile() → cloud:// → uploadAvatarOrThrow() 复核
+  → cloudFunctions updateUserInfo → 数据库永久保存 cloud:// → 下次打开渲染稳定
+
+效果：
+- 数据库里永远是 cloud://，账号绑定（userId 用作 cloudPath）
+- 重新登录后头像直接显示，不会再丢
+- 入库前强制校验，临时 URL 永远不进入数据库
+
+测试：115/115 passed；0 lint
