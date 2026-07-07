@@ -22,6 +22,27 @@
 | 忌口管理 | 设置过敏与饮食禁忌，推荐更精准 |
 | 做饭记录 | 记录做过的菜，避免天天重复 |
 
+## 大模型集成
+
+系统集成 DeepSeek / OpenAI 兼容 API，提供智能增强能力：
+
+| 模块 | 云函数 | 说明 |
+|------|--------|------|
+| 智能推荐 | `mealFunctions` | 规则引擎初筛 → LLM 选主推 + 备选 + 生成推荐理由 |
+| 自建菜谱 | `mealFunctions` | 用户输入食材 → LLM 生成完整菜谱草稿（预览后入库） |
+| 天气解读 | `mealFunctions` | LLM 解析天气数据，生成饮食建议 |
+| 食材分类 | `mealFunctions` | 新食材入库时 LLM 推断类别与保质期 |
+
+**环境变量配置（云函数控制台）：**
+
+| 变量 | 默认值 | 说明 |
+|------|--------|------|
+| `LLM_API_KEY` | — | **必填**，API Key |
+| `LLM_BASE_URL` | `https://api.deepseek.com/v1` | API 地址，换 OpenAI 等填此处 |
+| `LLM_MODEL` | `deepseek-chat` | 模型名称 |
+
+LLM 不可用时（未配置 Key 或调用超时），所有模块自动降级到纯规则逻辑，服务不中断。
+
 ## 技术栈
 
 - **前端**：微信小程序（`miniprogram/`），WXML + WXSS + JS
