@@ -1,4 +1,5 @@
 const app = getApp();
+const { pickVisual } = require('../../utils/recipeVisual.js');
 
 const MEAL_TYPES = [
   { key: 'all', label: '全部' },
@@ -50,14 +51,20 @@ Page({
         const rawRecipes = res.result.data.recipes || [];
 
         // 跳过 getTempFileURL（免费版云存储权限受限），统一走 emoji 兜底
-        const recipes = rawRecipes.map(r => ({
-          ...r,
-          _imageUrl: null,
-          _hasImg: false,
-          styleLabel: STYLE_MAP[r.style]?.label || '',
-          styleColor: STYLE_MAP[r.style]?.color || '#5BA88F',
-          totalMinutes: (r.prepMinutes || 0) + (r.cookMinutes || 0),
-        }));
+        const recipes = rawRecipes.map(r => {
+          const v = pickVisual(r);
+          return {
+            ...r,
+            _imageUrl: null,
+            _hasImg: false,
+            _emoji: v.emoji,
+            _bg: v.bg,
+            _text: v.text,
+            styleLabel: STYLE_MAP[r.style]?.label || '',
+            styleColor: STYLE_MAP[r.style]?.color || '#5BA88F',
+            totalMinutes: (r.prepMinutes || 0) + (r.cookMinutes || 0),
+          };
+        });
 
         this.setData({ recipes, showEmpty: recipes.length === 0 });
       }

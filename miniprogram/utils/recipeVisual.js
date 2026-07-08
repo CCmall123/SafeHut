@@ -1,4 +1,4 @@
-// 菜品视觉映射：name -> { emoji, bg }
+// 菜品视觉映射：name -> { emoji, palette }
 // 云函数已返回 imageUrl，这里作为兜底（仅无图片时使用）
 
 const palette = [
@@ -12,7 +12,15 @@ const palette = [
   { bg: 'linear-gradient(135deg, #FFEDD5 0%, #F0CCA0 100%)', text: '#9A5A1A' },
 ];
 
+// 25 道系统菜的专属 emoji + 配色（按风格分组）
 const map = {
+  // 早餐
+  '葱油饼':          { emoji: '🥞', palette: 1 },
+  '小笼包':          { emoji: '🥟', palette: 0 },
+  '皮蛋瘦肉粥':      { emoji: '🍚', palette: 3 },
+  '豆浆油条':        { emoji: '🥖', palette: 3 },
+  '三明治':          { emoji: '🥪', palette: 1 },
+  // 家常
   '番茄炒蛋':        { emoji: '🍳', palette: 1 },
   '蒜蓉西兰花':      { emoji: '🥦', palette: 0 },
   '番茄牛腩煲':      { emoji: '🍲', palette: 2 },
@@ -20,20 +28,33 @@ const map = {
   '清炒时蔬':        { emoji: '🥬', palette: 0 },
   '红烧肉':          { emoji: '🥩', palette: 2 },
   '蛋炒饭':          { emoji: '🍚', palette: 1 },
+  // 麻辣
   '宫保鸡丁':        { emoji: '🥜', palette: 2 },
   '麻婆豆腐':        { emoji: '🌶️', palette: 2 },
   '可乐鸡翅':        { emoji: '🍗', palette: 1 },
   '酸辣土豆丝':      { emoji: '🥔', palette: 3 },
+  // 汤品
   '冬瓜排骨汤':      { emoji: '🍵', palette: 0 },
+  // 快手
   '青椒肉丝':        { emoji: '🫑', palette: 0 },
+  // 海鲜
   '清蒸鱼':          { emoji: '🐟', palette: 4 },
+  // 凉菜
   '凉拌黄瓜':        { emoji: '🥒', palette: 0 },
+  // 面食
   '西红柿鸡蛋面':    { emoji: '🍝', palette: 2 },
+  // 西餐
   '香煎三文鱼':      { emoji: '🍣', palette: 4 },
+  // 煲汤
   '玉米排骨汤':      { emoji: '🌽', palette: 3 },
+  // 蒸菜
   '蒜蓉蒸虾':        { emoji: '🦐', palette: 2 },
+  // 豆腐
   '肉末豆腐':        { emoji: '🍢', palette: 1 },
 };
+
+// 未收录菜名 → 按风格/食材/名称哈希选用 emoji
+const fallbackEmojis = ['🍛', '🥘', '🍜', '🥗', '🍱', '🍙', '🍠', '🌮', '🥙', '🥗', '🧆', '🥟', '🍢', '🍣', '🥮', '🍤', '🍥', '🥟', '🫔', '🧁', '🍰', '🥧', '🍮', '🍯', '🍡', '🍧', '🍨', '🍦'];
 
 function pickVisual(recipe) {
   if (!recipe) return { emoji: '🍽️', bg: palette[0].bg, text: palette[0].text };
@@ -45,8 +66,9 @@ function pickVisual(recipe) {
       text: palette[known.palette].text,
     };
   }
+  // 按主食材猜
   const ing = (recipe.ingredients && recipe.ingredients[0] && recipe.ingredients[0].name) || '';
-  let emoji = '🍽️';
+  let emoji = null;
   if (/蛋|egg/i.test(ing)) emoji = '🥚';
   else if (/牛|排|猪|肉|鸡|虾|鱼/i.test(ing)) emoji = '🍖';
   else if (/豆腐/i.test(ing)) emoji = '🍢';
@@ -56,6 +78,11 @@ function pickVisual(recipe) {
   else if (/土豆/i.test(ing)) emoji = '🥔';
   else if (/青椒|椒|辣椒/i.test(ing)) emoji = '🌶️';
   else if (/黄瓜|西|兰/i.test(ing)) emoji = '🥬';
+  if (!emoji) {
+    // 未知菜：按 name 哈希从大池子里取，每道菜都不一样
+    const h = hash(recipe.name || ing || 'x');
+    emoji = fallbackEmojis[Math.abs(h) % fallbackEmojis.length];
+  }
   const idx = Math.abs(hash(recipe.name || '')) % palette.length;
   return { emoji, bg: palette[idx].bg, text: palette[idx].text };
 }

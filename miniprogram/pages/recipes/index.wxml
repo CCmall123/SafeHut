@@ -67,20 +67,10 @@
           data-id="{{item._id}}"
           bindtap="goToDetail"
         >
-          <!-- 图片区（仅 cloud:// 或 http(s):// 才渲染，避免坏本地路径 500） -->
-          <view class="card-image">
-            <image
-              wx:if="{{item._imageUrl || (item.imageUrl && (item.imageUrl.indexOf('cloud://') === 0 || item.imageUrl.indexOf('http') === 0))}}"
-              class="card-img"
-              src="{{item._imageUrl || item.imageUrl}}"
-              mode="aspectFill"
-              lazy-load
-              binderror="onImageError"
-              data-idx="{{index}}"
-            />
-            <!-- 无图片时的 emoji 兜底 -->
-            <view wx:else class="card-image-fallback">
-              <text class="card-image-emoji">🍲</text>
+          <!-- 图片区（统一 emoji 兜底 + 渐变背景） -->
+          <view class="card-image" style="background: {{item._bg}}">
+            <view class="card-image-fallback">
+              <text class="card-image-emoji" style="color: {{item._text}}">{{item._emoji}}</text>
             </view>
             <!-- 口味标签角标 -->
             <view class="style-tag" style="background: {{item.styleColor}}">

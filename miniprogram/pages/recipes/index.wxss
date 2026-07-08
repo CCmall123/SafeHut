@@ -236,13 +236,12 @@
   box-shadow: 0 2px 8px rgba(91, 168, 143, 0.1);
 }
 
-/* 卡片图片区 */
+/* 卡片图片区（emoji 兜底 - 渐变背景 + 居中 emoji） */
 .card-image {
   width: 100%;
-  height: 120px;
+  height: 140px;
   position: relative;
   overflow: hidden;
-  background: linear-gradient(145deg, #E8F1ED, #D8E9DF);
 }
 
 .card-img {
@@ -251,19 +250,18 @@
   display: block;
 }
 
-/* 无图片时的 emoji 兜底 */
 .card-image-fallback {
   position: absolute;
   inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(145deg, #E8F1ED, #D8E9DF);
 }
 
 .card-image-emoji {
-  font-size: 40px;
-  opacity: 0.6;
+  font-size: 64px;
+  line-height: 1;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.08));
 }
 
 /* 口味标签角标 */
