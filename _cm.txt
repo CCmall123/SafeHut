@@ -1,37 +1,21 @@
-feat(avatar): 统一上传工具，账号绑定 cloud:// 永久 URL
+fix(avatar): getOrCreateUser 停止把 cloud:// 转存为临时 URL
 
-新增：
-- miniprogram/utils/uploadHelper.js：头像上传唯一入口
-  - uploadFile(opts)：宽容版，失败返回空字符串
-  - uploadAvatarOrThrow(opts)：强制版，失败抛错，绝不入库脏数据
-  - canBeUploaded(raw)：只接受 cloud://、http://tmp/、wxfile://、本地路径、
-    微信官方域 https://(thirdwx/mmbiz/wx.qlogo.cn)
-  - cloudPath 用 userId 保证同一账号稳定路径，覆盖旧文件避免孤儿
+根因（严重）：
+getOrCreateUser 里有一段"清理污染头像 URL"的逻辑，每次调用都会：
+  1. 检测 avatarUrl 是否合法（sanitizeAvatarUrl）
+  2. 如果是 cloud://，调用 getTempFileURL 转成 https:// 临时 URL
+  3. 把临时 URL 存回数据库（覆盖掉 cloud://）
 
-重构：
-- profile.js onChooseAvatar：删除 _uploadAvatarToCloud，改用 uploadFile
-- profile.js saveUserInfo：不再重复上传，入库前用 uploadAvatarOrThrow
-  强制保证是 cloud://（用户只改昵称不换头像时也走同一管道）
-- onboarding.js onLoginChooseAvatar：删除 _uploadAvatarToCloud，改用 uploadFile
-- onboarding.js confirmLogin：不再重复上传，入库前用 uploadAvatarOrThrow
-- onboarding.js data：加 showUploadLoading 字段
+这意味着：
+- app.js initUser 调用一次 → cloud:// 被替换成临时 URL
+- getTempFileURL 签名有有效期，过期后前端无法渲染
+- 用户再次保存时存的已是过期的临时 URL，下次打开又被替换……
+- 数据库里的 cloud:// 永远活不过一次完整的小程序生命周期
 
-测试：
-- tests/uploadHelper.test.js（11 断言）
-  - cloud:// 直接返回
-  - 微信官方域必须上传（防止直接保留）
-  - 空 / 非字符串返回空
-  - http://tmp/ 转写后上传
-  - 不支持的协议（ftp/http://attacker/javascript）返回空/抛错
-- tests/fixtures/wx-stub.js：测试用 wx 全局 mock
+修复：
+- 删除 getOrCreateUser 里的这段清理逻辑（L102-115）
+- cloud:// 是永久协议 URL，前端自己会调用 getTempFileURL 渲染
+- 云端不需要转换，更不需要"清理"
 
-数据流统一为：
-  微信头像/本地 tmp → uploadFile() → cloud:// → uploadAvatarOrThrow() 复核
-  → cloudFunctions updateUserInfo → 数据库永久保存 cloud:// → 下次打开渲染稳定
-
-效果：
-- 数据库里永远是 cloud://，账号绑定（userId 用作 cloudPath）
-- 重新登录后头像直接显示，不会再丢
-- 入库前强制校验，临时 URL 永远不进入数据库
-
-测试：115/115 passed；0 lint
+配合之前的上传工具（uploadHelper.js），
+数据流变成：用户选头像 → 上传到云存储 → 存 cloud:// → 永久有效

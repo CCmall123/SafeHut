@@ -99,20 +99,8 @@ async function getOrCreateUser(event, wxContext) {
     const { data } = await db.collection('user_profiles').where({ _openid: openid }).get();
     if (data && data.length > 0) {
       const user = data[0];
-      // 清理数据库中已污染的头像 URL
-      if (user.avatarUrl && !sanitizeAvatarUrl(user.avatarUrl)) {
-        let resolvedUrl = null;
-        if (user.avatarUrl.startsWith('cloud://')) {
-          resolvedUrl = await resolveCloudUrl(user.avatarUrl);
-        }
-        const finalUrl = resolvedUrl || '';
-        if (finalUrl !== user.avatarUrl) {
-          await db.collection('user_profiles').where({ _openid: openid }).update({
-            data: { avatarUrl: finalUrl },
-          });
-          user.avatarUrl = finalUrl;
-        }
-      }
+      // cloud:// 是永久 URL，前端会自己调用 getTempFileURL 渲染，无需转换
+      // cloud:// 也不需要"清理"——它永远不会过期，直接原样返回
       return { success: true, data: user };
     }
 
