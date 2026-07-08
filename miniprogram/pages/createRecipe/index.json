@@ -1,7 +1,5 @@
 {
-  "navigationBarTitleText": "自己造菜",
-  "navigationBarBackgroundColor": "#f5f1e8",
-  "navigationBarTextStyle": "black",
+  "navigationStyle": "custom",
   "backgroundColor": "#f5f1e8",
   "usingComponents": {}
 }

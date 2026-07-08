@@ -5,6 +5,63 @@
   min-height: 100vh;
   background: #f5f1e8;
   color: #2c3e2d;
+  padding-bottom: 100px;
+}
+
+/* 顶部状态栏 */
+.status-bar {
+  height: 44px;
+  background: linear-gradient(180deg, var(--mint-dark) 0%, var(--mint) 100%);
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  padding-bottom: 8px;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.status-bar::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #C9A961, #C9A961, transparent);
+}
+
+/* 顶部竹节装饰 */
+.top-bar {
+  height: 8px;
+  background: linear-gradient(90deg,
+    var(--mint-dark) 0%,
+    var(--mint) 15%,
+    var(--mint-light) 30%,
+    var(--mint) 50%,
+    var(--mint-light) 70%,
+    var(--mint) 85%,
+    var(--mint-dark) 100%
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.top-bar .bamboo-node {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--mint-dark);
+  border: 1.5px solid #C9A961;
+  margin: 0 8px;
+}
+
+.top-bar .bamboo-segment {
+  flex: 1;
+  height: 3px;
+  background: linear-gradient(90deg, var(--mint-dark), var(--mint-light));
+  max-width: 40px;
 }
 
 .navbar {

@@ -1,4 +1,13 @@
 <view class="page">
+  <view class="status-bar"></view>
+  <view class="top-bar">
+    <view class="bamboo-node"></view>
+    <view class="bamboo-segment"></view>
+    <view class="bamboo-node"></view>
+    <view class="bamboo-segment"></view>
+    <view class="bamboo-node"></view>
+  </view>
+
   <view class="navbar">
     <view class="nav-content">
       <view class="back-btn" bindtap="onBack">
