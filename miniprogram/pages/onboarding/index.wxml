@@ -1,7 +1,7 @@
 <!-- 引导页 - 薄荷绿中式美学 -->
 <view class="page">
   <!-- 状态栏 -->
-  <view class="status-bar" wx:if="{{!isEditMode}}">
+  <view class="status-bar" wx:if="{{!isEditMode}}"></view>
 
   <!-- 顶部竹节装饰 -->
   <view class="top-bar" wx:if="{{!isEditMode}}">
