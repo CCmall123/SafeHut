@@ -74,25 +74,9 @@ Page({
         const recipe = res.result.data;
         recipe.totalMinutes = recipe.prepMinutes + recipe.cookMinutes;
 
-        // 云存储 fileID → https URL
-        if (recipe.imageUrl && recipe.imageUrl.startsWith('cloud://')) {
-          try {
-            const urlRes = await wx.cloud.getTempFileURL({
-              fileList: [recipe.imageUrl],
-            });
-            if (urlRes.fileList && urlRes.fileList[0].tempFileURL) {
-              recipe._imageUrl = urlRes.fileList[0].tempFileURL;
-            }
-          } catch (e) {
-            console.warn('getTempFileURL 失败', e);
-          }
-        }
-        // 标记 imageUrl 是否可安全渲染（仅 cloud:// 或 http(s):// 可用，避免本地路径 500）
-        recipe._hasImg = !!(recipe.imageUrl && (
-          recipe.imageUrl.startsWith('cloud://') ||
-          recipe.imageUrl.startsWith('http://') ||
-          recipe.imageUrl.startsWith('https://')
-        ));
+        // 跳过 getTempFileURL（免费版云存储权限受限），统一走 emoji 兜底
+        recipe._imageUrl = null;
+        recipe._hasImg = false;
         recipe.difficultyText = recipe.difficulty === 1 ? '简单' : recipe.difficulty === 2 ? '中等' : '较难';
         recipe.washCostText = recipe.washCost === 'low'
           ? '少（简单冲洗）'

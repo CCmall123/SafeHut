@@ -49,42 +49,15 @@ Page({
       if (res.result && res.result.success) {
         const rawRecipes = res.result.data.recipes || [];
 
-        // 把 cloud:// 转成 https://
-        const cloudIds = rawRecipes
-          .filter(r => r.imageUrl && r.imageUrl.startsWith('cloud://'))
-          .map(r => r.imageUrl);
-
-        let urlMap = {};
-        if (cloudIds.length > 0) {
-          try {
-            const urlRes = await wx.cloud.getTempFileURL({ fileList: cloudIds });
-            if (urlRes.fileList) {
-              urlRes.fileList.forEach(item => {
-                if (item.fileID && item.tempFileURL) {
-                  urlMap[item.fileID] = item.tempFileURL;
-                }
-              });
-            }
-          } catch (e) {
-            console.warn('getTempFileURL 失败', e);
-          }
-        }
-
-        const recipes = rawRecipes.map(r => {
-          const isRemote = r.imageUrl && (
-            r.imageUrl.startsWith('cloud://') ||
-            r.imageUrl.startsWith('http://') ||
-            r.imageUrl.startsWith('https://')
-          );
-          return {
-            ...r,
-            _imageUrl: isRemote ? (urlMap[r.imageUrl] || null) : null,
-            _hasImg: isRemote,
-            styleLabel: STYLE_MAP[r.style]?.label || '',
-            styleColor: STYLE_MAP[r.style]?.color || '#5BA88F',
-            totalMinutes: (r.prepMinutes || 0) + (r.cookMinutes || 0),
-          };
-        });
+        // 跳过 getTempFileURL（免费版云存储权限受限），统一走 emoji 兜底
+        const recipes = rawRecipes.map(r => ({
+          ...r,
+          _imageUrl: null,
+          _hasImg: false,
+          styleLabel: STYLE_MAP[r.style]?.label || '',
+          styleColor: STYLE_MAP[r.style]?.color || '#5BA88F',
+          totalMinutes: (r.prepMinutes || 0) + (r.cookMinutes || 0),
+        }));
 
         this.setData({ recipes, showEmpty: recipes.length === 0 });
       }
