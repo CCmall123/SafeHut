@@ -53,6 +53,8 @@ Page({
       this.setData({ isEditMode: true });
       wx.setNavigationBarTitle({ title: '编辑档案' });
       this.loadCurrentProfile();
+      // 跳过欢迎页，直接显示步骤1
+      this.setData({ currentStep: 1 });
     } else if (options.mode === 'login') {
       // 从「我的」页面点击登录进来，标记为登录模式
       this.setData({ isLoginMode: true });

@@ -1,16 +1,19 @@
 <!-- 引导页 - 薄荷绿中式美学 -->
 <view class="page">
   <!-- 状态栏 -->
-  <view class="status-bar"></view>
+  <view class="status-bar" wx:if="{{!isEditMode}}">
 
   <!-- 顶部竹节装饰 -->
-  <view class="top-bar">
+  <view class="top-bar" wx:if="{{!isEditMode}}">
     <view class="bamboo-node"></view>
     <view class="bamboo-segment"></view>
     <view class="bamboo-node"></view>
     <view class="bamboo-segment"></view>
     <view class="bamboo-node"></view>
   </view>
+
+  <!-- 编辑模式：紧凑顶部 -->
+  <view class="edit-top-bar" wx:if="{{isEditMode}}"></view>
 
   <!-- 编辑模式导航栏 -->
   <view class="edit-navbar" wx:if="{{isEditMode}}">
@@ -24,15 +27,15 @@
   <!-- 欢迎页 -->
   <view class="welcome-page" wx:if="{{currentStep === 0}}">
     <!-- 顶部回纹线 -->
-    <view class="fret-line fret-top"></view>
-    
+    <view class="fret-line fret-top" wx:if="{{!isEditMode}}"></view>
+
     <!-- 祥云装饰 -->
-    <text class="cloud cloud-tl">☁</text>
-    <text class="cloud cloud-tr">☁</text>
-    <text class="cloud cloud-br">☁</text>
+    <text class="cloud cloud-tl" wx:if="{{!isEditMode}}">☁</text>
+    <text class="cloud cloud-tr" wx:if="{{!isEditMode}}">☁</text>
+    <text class="cloud cloud-br" wx:if="{{!isEditMode}}">☁</text>
     
     <!-- 品牌区域 -->
-    <view class="brand-section">
+    <view class="brand-section" wx:if="{{!isEditMode}}">
       <view class="logo-wrapper">
         <view class="logo-outer-ring"></view>
         <view class="logo-inner-ring"></view>
@@ -72,9 +75,9 @@
       </button>
       <button class="start-btn" bindtap="onSkipTap" wx:if="{{!isLoginMode}}">先看看再说</button>
     </view>
-    
+
     <!-- 底部回纹线 -->
-    <view class="fret-line fret-bottom"></view>
+    <view class="fret-line fret-bottom" wx:if="{{!isEditMode}}"></view>
   </view>
 
   <!-- 步骤1：健康目标 -->

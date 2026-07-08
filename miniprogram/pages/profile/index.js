@@ -320,6 +320,14 @@ Page({
     wx.navigateTo({ url: '/pages/logs/index' });
   },
 
+  goToSettings() {
+    if (this.data.isGuest) {
+      this._showGuestGuard('登录后即可设置健康档案');
+      return;
+    }
+    wx.navigateTo({ url: '/pages/onboarding/index?mode=edit' });
+  },
+
   goToAllergies() {
     if (this.data.isGuest) {
       this._showGuestGuard('登录后即可设置忌口与过敏');

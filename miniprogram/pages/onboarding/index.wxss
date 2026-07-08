@@ -106,6 +106,13 @@ page {
   width: 32px;
 }
 
+/* 编辑模式紧凑顶部（替代 status-bar + top-bar） */
+.edit-top-bar {
+  height: 10px;
+  background: linear-gradient(180deg, var(--mint-dark) 0%, var(--mint) 100%);
+  flex-shrink: 0;
+}
+
 /* ===== 欢迎页 ===== */
 .welcome-page {
   flex: 1;
