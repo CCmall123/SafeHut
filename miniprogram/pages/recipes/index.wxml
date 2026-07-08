@@ -102,4 +102,10 @@
     <!-- 底部安全区 -->
     <view class="bottom-safe"></view>
   </scroll-view>
+
+  <!-- 自建菜入口按钮 -->
+  <view class="fab-create" bindtap="goToCreateRecipe">
+    <text class="fab-icon">✏️</text>
+    <text class="fab-label">自己造菜</text>
+  </view>
 </view>

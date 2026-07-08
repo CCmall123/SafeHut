@@ -129,4 +129,8 @@ Page({
     const recipeId = e.currentTarget.dataset.id;
     wx.navigateTo({ url: `/pages/recipe/index?id=${recipeId}` });
   },
+
+  goToCreateRecipe() {
+    wx.navigateTo({ url: '/pages/createRecipe/index' });
+  },
 });
