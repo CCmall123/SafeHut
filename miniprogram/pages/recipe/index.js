@@ -23,8 +23,7 @@ const ingredientEmoji = {
   ing_ginger: '🫚', ing_chicken_bouillon: '🧂', ing_huajiao: '🌶',
   ing_huajiaofen: '🌶', ing_doubanjiang: '🫙', ing_cooking_wine: '🍶',
   ing_steamed_fish_soy: '🫗', ing_sesame_oil: '🫗', ing_starch: '🧈',
-  ing_cola: '🥤', ing_sesame_oil: '🫗', ing_starch: '🧈',
-  ing_chili: '🌶', ing_pepper: '🌶', ing_noodles: '🍜',
+  ing_cola: '🥤', ing_chili: '🌶', ing_pepper: '🌶', ing_noodles: '🍜',
 };
 
 const mealTypeMap = {

@@ -48,7 +48,7 @@ Page({
 
   goToRecipe(e) {
     const recipeId = e.currentTarget.dataset.id;
-    wx.navigateTo({ url: `/pages/recipe/index?recipeId=${recipeId}` });
+    wx.navigateTo({ url: `/pages/recipe/index?id=${recipeId}` });
   },
 
   async removeFavorite(e) {

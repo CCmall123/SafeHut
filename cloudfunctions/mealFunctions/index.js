@@ -1363,12 +1363,39 @@ async function handleGenerateRecipeDraft(event, wxContext) {
   if (!wxContext.OPENID) {
     return { success: false, errMsg: '未登录' };
   }
-  const { ingredients, servings, mealType, tastes, healthGoal, allergies } = event || {};
+  const {
+    ingredients,
+    servings,
+    mealType,
+    tastes,
+    healthGoal,
+    allergies,
+    excludeNames = [],
+    candidateCount = 3,
+    regenerateIndex = null,
+    existingCandidates = [],
+  } = event || {};
   if (!Array.isArray(ingredients) || ingredients.length === 0) {
     return { success: false, errMsg: '请至少输入一种食材' };
   }
-  const draft = await generateRecipeDraft({ ingredients, servings, mealType, tastes, healthGoal, allergies });
-  if (!draft) {
+  // 单张再生场景：仅补足那一道，其余维持原候选；同时把要换的那道名字加入排除列表
+  let poolExclude = Array.isArray(excludeNames) ? excludeNames.slice() : [];
+  if (typeof regenerateIndex === 'number' && Array.isArray(existingCandidates)
+      && regenerateIndex >= 0 && regenerateIndex < existingCandidates.length) {
+    poolExclude.push(existingCandidates[regenerateIndex].name);
+  }
+
+  const draft = await generateRecipeDraft({
+    ingredients,
+    servings,
+    mealType,
+    tastes,
+    healthGoal,
+    allergies,
+    excludeNames: poolExclude,
+    candidateCount: typeof regenerateIndex === 'number' ? 1 : candidateCount,
+  });
+  if (!draft || !Array.isArray(draft.candidates) || draft.candidates.length === 0) {
     return { success: false, errMsg: '菜谱生成失败，请稍后再试' };
   }
   return { success: true, data: draft };

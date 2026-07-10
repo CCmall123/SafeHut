@@ -3,45 +3,50 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
 
 /**
- * 获取菜谱列表
+ * 获取菜谱列表（按 _openid 过滤，数据与转盘同步）
+ *
+ * - 系统菜（source='system'）所有账号可见
+ * - 用户自建菜（source='user_created'）仅 _openid 匹配者可见
  *
  * 支持按 mealType 和 style 筛选，返回轻量卡片数据
  */
 exports.main = async (event, context) => {
   const wxContext = cloud.getWXContext();
+  const openid = wxContext.OPENID;
+  if (!openid) return { success: false, errMsg: '无法获取用户身份' };
+
   const { mealType, style } = event;
 
   try {
-    // 组合筛选条件
-    const conditions = [];
+    // 一次性拉取所有可见菜（系统 + 用户自建）
+    const systemRes = await db.collection('recipes').where({ source: 'system' }).limit(200).get();
+    const userRes = await db.collection('recipes')
+      .where({ _openid: openid, source: 'user_created' })
+      .limit(200)
+      .get();
 
-    // 餐次筛选
+    const systemData = systemRes.data || [];
+    const userData = userRes.data || [];
+    let allRecipes = [...systemData, ...userData];
+
+    // 餐次筛选（与 getWheelPool 逻辑一致）
     if (mealType && mealType !== 'all') {
-      // 早餐只返回 breakfast；午餐/晚餐返回对应或 all
       if (mealType === 'breakfast') {
-        conditions.push({ mealType: 'breakfast' });
+        allRecipes = allRecipes.filter(r => r.mealType === 'breakfast');
       } else if (mealType === 'lunch') {
-        conditions.push(db.command.or({ mealType: 'lunch' }, { mealType: 'all' }));
+        allRecipes = allRecipes.filter(r => r.mealType === 'lunch' || r.mealType === 'all');
       } else if (mealType === 'dinner') {
-        conditions.push(db.command.or({ mealType: 'dinner' }, { mealType: 'all' }));
+        allRecipes = allRecipes.filter(r => r.mealType === 'dinner' || r.mealType === 'all');
       }
     }
 
-    // 口味筛选（可多选，交集）
+    // 口味筛选（可多选，交集）；r.style 为字符串如 'homeStyle'
     if (style && Array.isArray(style) && style.length > 0) {
-      conditions.push({ style: db.command.in(style) });
+      allRecipes = allRecipes.filter(r => r.style && style.includes(r.style));
     }
-
-    // 构建查询
-    let query = db.collection('recipes');
-    if (conditions.length > 0) {
-      query = query.where(db.command.and(conditions));
-    }
-
-    const { data } = await query.get();
 
     // 返回轻量卡片字段
-    const recipes = data.map(r => ({
+    const recipes = allRecipes.map(r => ({
       _id: r._id,
       name: r.name,
       imageUrl: r.imageUrl,
